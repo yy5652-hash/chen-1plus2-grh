@@ -1,0 +1,5 @@
+log(z) >= 60, s = 2 density upper [0.131931737387 +/- 4.97e-14]
+log(z) >= 60, s = 3 density upper [0.0215762812370 +/- 3.56e-14]
+log(z) >= 60, s = 4 density upper [0.00226487809220 +/- 3.45e-15]
+log(z) >= 60, s = 5 density upper [0.000178969285001 +/- 1.43e-16]
+log(z) >= 60, s = 6 density upper [1.81604926216e-5 +/- 1.41e-17]

@@ -1,4 +1,4 @@
-# Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
+# Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality
 
 **Yi Yu**<br>
 New York University<br>
@@ -11,16 +11,14 @@ Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 **Statement.** Assuming the Generalized Riemann Hypothesis for Dirichlet L-functions, every even N with log N ≥ 200 is p + m, with p prime and m either prime or a product of two distinct primes.
 
 **How.** Two explicit inequalities built from deterministic sieve weights, each certified by outward-rounded interval arithmetic:
-- 200 ≤ log N ≤ 468.438103: one closed interval (`reports/CODEX_P12.md`, `scripts/p12_*.py`).
-- log N ≥ 468.438103: one inequality (`reports/CODEX_P8.md`, `scripts/p8_*.py`). One step uses the prime-label measure of §3.1 of the Our-Proof manuscript, credited there.
+- 200 ≤ log N ≤ 468.438103: one closed interval (paper, Section 6 and Appendix A; `paper/anc/p12_*.py`).
+- log N ≥ 468.438103: one inequality (paper, Section 5; `paper/anc/p8_*.py`). One step uses the prime-label measure of §3.1 of the Our-Proof manuscript, credited there.
 
-**Status (29 November 2026).** An external AI-assisted referee pass reproduced the two numerical endpoints with separate code and did not refute the theorem. It also found errors and gaps in the written proof, which are now being corrected:
-- The global tangent inequality used in the half-line argument (`reports/CODEX_P8.md`) is false as stated; a local replacement argument that keeps the same constants is being checked.
-- The mass-comparison hypothesis must use the actual coordinate W(x) log x / W(p).
-- The adaptive certificate needs a written general slab-domination proof.
-- Two quoted prime-counting estimates need narrower ranges: x ≥ 2657 for Schoenfeld's bound, and 3 ≤ r ≤ e^100 ≤ x for the bound specialised from Lee's table.
+**Paper.** [`paper/main.pdf`](paper/main.pdf) (20 pages). To run every certificate used in the paper: `cd paper/anc && sh run_all.sh` (needs Python 3.10 or later and python-flint 0.9.0).
 
-Treat the statement above as a result under revision until the corrected paper is posted here. The deterministic averaged weight and adaptive stopping both have precedents in the Our-Proof manuscript. The contribution here is the unaveraged recursion on integer moduli, its mass comparison and the two-inequality certificate.
+**Corrections since v0.1 (29 November 2026).** The v0.1 reports contained a false global tangent bound, a mass-comparison hypothesis that was stronger than the one the certificate proves, no general proof for the adaptive certificate, and some quoted ranges that were too wide. An external AI-assisted referee found these problems and reproduced the main numerical values with separate code. The paper corrects all of them, with the theorem and all its constants unchanged (Lemmas 2.2, 2.5, 3.4, 5.1 and A.1, and Proposition 3.3). In a follow-up check, the referee asked for one more correction, to the choice of contour heights; it is in Appendix B. `reports/CODEX_P8.md` and `reports/CODEX_P12.md` are marked as superseded.
+
+**What is new.** The unaveraged recursion on integer moduli, its mass comparison, the adaptive uniform certificate, and the two inequalities that cover log N ≥ 200. The deterministic averaged weight and adaptive stopping both have precedents in the Our-Proof manuscript. The paper gives the detailed credits.
 
 **Why it matters.**
 - The published peer-reviewed GRH threshold for explicit Chen is log N > e^14 (Bordignon–Starichkova, Ramanujan J. 64 (2024); e^15.85 in arXiv:2211.08844). This lowers it to log N ≥ 200.
@@ -28,7 +26,8 @@ Treat the statement above as a result under revision until the corrected paper i
 - With a separate certificate for 42.83 ≤ log N < 200, which this result does not verify, and the Goldbach verification below 4·10¹⁸ (Oliveira e Silva, Herzog, Pardi, Math. Comp. 2014), this gives Chen 1+2 for every even N ≥ 4 under GRH. Extending the inequality below 200 is in progress.
 
 **Contents.**
-- `reports/`: certified rounds and their referee reports. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` give a 212-cell certificate for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` lists exactly which ingredients are ours, standard, or taken from the public manuscript.
+- `paper/`: the paper, its source, certificate scripts and claim table.
+- `reports/`: working reports and internal AI reviews, kept for the record. Where they differ from the paper, use the paper. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` give a 212-cell certificate for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` lists exactly which ingredients are ours, standard, or taken from the public manuscript.
 - `scripts/`: certificate scripts (Python, python-flint arb).
 - `lean/`: Lean 4 scaffolding of the statement and final assembly.
 
