@@ -1,3 +1,5 @@
+> **New paper (29 November 2026): [Chen's theorem for every even N ≥ 4](all-even/README.md).** [doi:10.5281/zenodo.24649898](https://doi.org/10.5281/zenodo.24649898). It proves that every even N ≥ 4 is p + m, with p prime and m either a prime or a product of two distinct primes. It proves that GRH implies this for log N ≥ 42.83, takes GRH from the announced Lean proof, and uses the published Goldbach verification below 4·10¹⁸. Li and Shen posted the same theorem earlier; the paper credits their work in detail and makes no claim of priority for the theorem. The rest of this page describes our earlier paper, which proves the case log N ≥ 200 under GRH.
+
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality
 
 **Yi Yu**<br>
@@ -27,10 +29,11 @@ Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 **Why it matters.**
 - The published peer-reviewed GRH threshold for explicit Chen is log N > e^14 (Bordignon–Starichkova, Ramanujan J. 64 (2024); e^15.85 in arXiv:2211.08844). This paper proves the result for log N ≥ 200 under GRH. Li and Shen's earlier paper states the result for every even N ≥ 4, and its proof uses an announced Lean proof of GRH.
 - Li and Shen's paper (Our-Proof; repository PDF at commit d5de7d8279fa276736c7413eae9557bd59670378) states its theorem for every even N ≥ 4 without a GRH hypothesis. Its proof uses an announced Lean proof of GRH. Their README describes the theorem as holding under Dirichlet GRH. The Zenodo record (24603388) is separate, and its PDF is not byte-identical to the repository PDF. They treat [42.83, 43] in Section 2, use 2,019 computer-checked cells on [43, 4600], and use an analytic half-line from 4600; their README counts the first two parts as 2,020 intervals. They report Lean formalizations of Sections 2 and 3, but not of Section 4. For log N ≥ 200 they use 294 cells and the analytic half-line. We give a separate proof for this range, with one final sign test on the closed interval and two on the half-line. These counts are not like for like.
-- With a separate certificate for 42.83 ≤ log N < 200 (for example Li and Shen's, which this paper does not verify), and the Goldbach verification below 4·10¹⁸ (Oliveira e Silva, Herzog, Pardi, Math. Comp. 2014), this gives Chen 1+2 for every even N ≥ 4 under GRH. Extending the inequality below 200 is in progress.
+- With a separate certificate for 42.83 ≤ log N < 200 (for example Li and Shen's, which this paper does not verify), and the Goldbach verification below 4·10¹⁸ (Oliveira e Silva, Herzog, Pardi, Math. Comp. 2014), this gives Chen 1+2 for every even N ≥ 4 under GRH. The new paper in `all-even/` covers 42.83 ≤ log N ≤ 200 with its own certificate.
 
 **Contents.**
-- `paper/`: the paper, its source, certificate scripts and claim table.
+- `all-even/`: the paper for every even N ≥ 4, with its source, certificate scripts and claim table.
+- `paper/`: the paper for log N ≥ 200 under GRH, with its source, certificate scripts and claim table.
 - `reports/`: working reports and internal AI reviews, kept for the record. Where they differ from the paper, use the paper. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` are drafts of a 212-cell certificate, without external review, for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` is an earlier internal check. Parts of it are incomplete or out of date, including some references to the Our-Proof documents. For the credits, use the paper.
 - `scripts/`: certificate scripts (Python, python-flint arb).
 - `lean/`: Lean 4 scaffolding of the statement and final assembly.

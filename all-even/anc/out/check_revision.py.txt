@@ -1,0 +1,19 @@
+H(t0) = 0 at t0 = [0.70653000 +/- 1e-13] ; old right side [-0.0499487066338915 +/- 1.48e-19]
+consistency: no jump of H' at a+2b, 3b and 1 to 1e-27
+H(1), H'(1), H'(D*): [1.524791081093791 +/- 1.87e-16] [5.365931058464859 +/- 4.88e-16] [5.365829365771307 +/- 3.45e-16]
+C: [115.0452637918017 +/- 2.57e-14] ; S: [-2.612838379634352 +/- 4.26e-16] ; difference from the script's S below 1e-40
+consistency: L = 467.000000 scaled triple mass < [1.5191012135 +/- 2.41e-11] < H(1)+S/L = [1.5191961381 +/- 3.29e-12]
+consistency: L = [468.438103 +/- 3e-11] scaled triple mass < [1.5191187221 +/- 4.09e-11] < H(1)+S/L = [1.5192133145 +/- 4.82e-11]
+consistency: L = 640.000000 scaled triple mass < [1.5206418803 +/- 2.64e-11] < H(1)+S/L = [1.5207085211 +/- 2.57e-11]
+x=3: error [0.16358859 +/- 4.67e-9] > bound [0.075712087 +/- 4.52e-10]
+smallest logs of Schoenfeld and Lee-Nosal arguments: [143.47034 +/- 1.01e-6] [9.3000000 +/- 1e-11]
+Lee coefficient [0.2401836789 +/- 3.52e-11] < 0.25; log R0 at L=640: [94.723626 +/- 3.62e-7]
+tail factor for X_p [0.999780019342325 +/- 6.06e-17] > k; the u0 coordinate would give < 0.999769949
+contour: constant on the line [7.65297 +/- 2.50e-6] < 20; integrated constant [23.8555 +/- 4.41e-6] < 25
+consistency: TV(H') [0.57329308 +/- 2.32e-9] < J [0.65961383 +/- 1.82e-9] for A = [18.600000 +/- 1e-11]
+consistency: TV(H') [0.16836352 +/- 6.30e-10] < J [0.18167341 +/- 4.63e-9] for A = [66.466667 +/- 3.34e-7]
+467a = [43.00883200 +/- 3e-13] > 6, the degree of the centering term
+Table 3: every printed charge is an upper bound and every margin a lower bound; K6(4600)/2 = [0.026626730 +/- 2.42e-10] < 0.0420627
+slab trace, ordinary: 2472 slabs, 37 head entries; order, child index, rounding, monotonicity and coverage agree with Lemma A.1
+slab trace, switched: 3079 slabs, 37 head entries; order, child index, rounding, monotonicity and coverage agree with Lemma A.1
+ALL REVISION CHECKS PASSED

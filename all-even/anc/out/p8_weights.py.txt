@@ -1,0 +1,3 @@
+exact head: 16 subsets, 65 finite intervals; credit [1.542000 +/- 1e-11]
+odd primes below cutoff 5761454 ; product lower bound [0.741308150643732 +/- 1.41e-16]
+analytic tail ratio [0.999780019342325 +/- 6.06e-17]

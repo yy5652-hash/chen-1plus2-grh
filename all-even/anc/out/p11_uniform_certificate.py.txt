@@ -1,0 +1,35 @@
+python 3.12.15 python-flint 0.9.0 Arb bits 160
+log(4*10^18) = [42.8328260350 +/- 1.28e-11] > 42.83
+slope [0.254601145851499820092786564391394422308250957609028051992116673718 +/- 4.80e-67]
+intercept [-0.0937840071366647015769922798256301259482842818479299466686120174963 +/- 4.89e-68]
+pole [0.583333333333333333333333333333333333333333333333333333333333333333 +/- 3.34e-67]
+raw-cap and exact folded-moment checks 384 coordinate lower bounds [0.741307533325 +/- 1.06e-13] [0.998341467801 +/- 3.83e-14]
+ordinary 4283/100 45 boxes 13 uniform cost [0.8370491721953705 +/- 3.99e-17] ticks 837049172196
+switch 4283/100 45 boxes 9 uniform cost [0.1548121326402468 +/- 2.32e-17] ticks 154812132641
+ROW [42.83, 45] a=.102 b=.349 ramp=.012 d=.180: ordinary<=837049172196 switched<=154812132641 margin>=8138695163 (units 10^-12) boxes=13+9 target=8138695000
+CERTIFIED (GRH => positivity) on [42.83, 45]
+ordinary 45 48 boxes 17 uniform cost [0.8321443059934913 +/- 1.38e-17] ticks 832144305994
+switch 45 48 boxes 11 uniform cost [0.1567285291008027 +/- 1.80e-17] ticks 156728529101
+ROW [45, 48] a=.096 b=.349 ramp=.012 d=.175: ordinary<=832144305994 switched<=156728529101 margin>=11127164905 (units 10^-12) boxes=17+11 target=11127164000
+CERTIFIED (GRH => positivity) on [45, 48]
+ordinary 48 53 boxes 25 uniform cost [0.8353699240663150 +/- 4.39e-17] ticks 835369924067
+switch 48 53 boxes 17 uniform cost [0.1478153855056820 +/- 4.64e-17] ticks 147815385506
+ROW [48, 53] a=.100 b=.349 ramp=.012 d=.175: ordinary<=835369924067 switched<=147815385506 margin>=16814690427 (units 10^-12) boxes=25+17 target=16814690000
+CERTIFIED (GRH => positivity) on [48, 53]
+ordinary 53 60 boxes 32 uniform cost [0.8068713758052071 +/- 3.35e-17] ticks 806871375806
+switch 53 60 boxes 21 uniform cost [0.1690876547597036 +/- 2.09e-17] ticks 169087654760
+ROW [53, 60] a=.100 b=.341 ramp=.012 d=.180: ordinary<=806871375806 switched<=169087654760 margin>=24040969434 (units 10^-12) boxes=32+21 target=24040969000
+CERTIFIED (GRH => positivity) on [53, 60]
+ordinary 60 80 boxes 15 uniform cost [0.8185251419456786 +/- 1.40e-17] ticks 818525141946
+switch 60 80 boxes 10 uniform cost [0.1662680127627477 +/- 1.87e-18] ticks 166268012763
+ROW [60, 80] a=.096 b=.341 ramp=.012 d=.170: ordinary<=818525141946 switched<=166268012763 margin>=15206845291 (units 10^-12) boxes=15+10 target=15206845000
+CERTIFIED (GRH => positivity) on [60, 80]
+ordinary 80 120 boxes 21 uniform cost [0.8228112334762295 +/- 4.38e-17] ticks 822811233477
+switch 80 120 boxes 14 uniform cost [0.1590040285187750 +/- 2.96e-17] ticks 159004028519
+ROW [80, 120] a=.096 b=.341 ramp=.012 d=.170: ordinary<=822811233477 switched<=159004028519 margin>=18184738004 (units 10^-12) boxes=21+14 target=18184738000
+CERTIFIED (GRH => positivity) on [80, 120]
+ordinary 120 200 boxes 26 uniform cost [0.8143491729645638 +/- 4.74e-17] ticks 814349172965
+switch 120 200 boxes 18 uniform cost [0.1661836863941716 +/- 1.96e-17] ticks 166183686395
+ROW [120, 200] a=.098 b=.337 ramp=.012 d=.175: ordinary<=814349172965 switched<=166183686395 margin>=19467140640 (units 10^-12) boxes=26+18 target=19467140000
+CERTIFIED (GRH => positivity) on [120, 200]
+ALL 7 ROWS CERTIFIED: they cover [4283/100, 200]; smallest margin 8138695163/10^12

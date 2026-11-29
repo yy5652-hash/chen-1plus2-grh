@@ -1,0 +1,1751 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Vc}{\overline V}
+\newcommand{\Wc}{\overline W}
+\DeclareMathOperator{\li}{li}
+\emergencystretch=1.5em
+
+\title[Chen's theorem for every even number]{Chen's theorem for every even $N\ge4$\\ via a deterministic recursion on integer moduli}
+\author{Yi Yu}
+\address{New York University, New York, NY, USA}
+\email{yy5652@nyu.edu}
+\subjclass[2020]{11P32, 11N36, 11N13}
+\keywords{Chen's theorem, Goldbach problem, linear sieve, generalized Riemann hypothesis, interval arithmetic}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every even integer $N\ge4$ is a sum $N=p+m$, where $p$ is prime and $m$ is a prime or a product of two distinct primes. For $N<4\cdot10^{18}$ we use the published verification of the even Goldbach conjecture. For $\log N\ge42.83$ we prove that the generalized Riemann hypothesis (GRH) for Dirichlet $L$-functions implies the claim. We then use the Lean proof of GRH announced by Alp\"oge. Li and Shen earlier posted a proof of the same theorem, also stated without a GRH hypothesis. Their proof uses the same announced GRH result and the same Goldbach verification. Their repository reports $2{,}020$ closed intervals on $42.83\le\log N\le4600$, followed by an analytic half-line. We give a separate proof and a separately implemented certificate, developed after studying Li and Shen's work and using several of its ideas. Our certificate is based on one deterministic Buchstab-type recursion on integer moduli. It uses seven rows on $42.83\le\log N\le200$, each with one parameter set and one sign test, one row on $200\le\log N\le468.438103$, and one half-line with an analytic monotonicity argument. The rows are subdivided internally into boxes ($249$ in total for the seven rows), so the two interval counts are not like for like. The numerical inequalities of our proof are certified by ancillary scripts in exact integer and outward-rounded ball arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Chen~\cite{Chen} proved in 1973 that every sufficiently large even integer is a prime plus a number with at most two prime factors. Halberstam~\cite{Halberstam} gave a streamlined proof. Making ``sufficiently large'' explicit is hard, because Chen's argument needs a level-of-distribution estimate and a switching principle with explicit constants. Yamada~\cite{Yamada} proposed the threshold $N>\exp\exp 36$. Bordignon, Johnston and Starichkova~\cite{BJS} proved the threshold $N>\exp(\exp(32.7))$ without any hypothesis. Under the generalized Riemann hypothesis (GRH) for Dirichlet $L$-functions, Bordignon and Starichkova~\cite{BS} obtained $N>\exp(\exp(15.85))$ in the arXiv version. The published threshold~\cite{BSj} is $N>\exp(\exp(14))$, that is, $\log N>e^{14}\approx1.2\cdot10^6$. A preprint of Hubbard~\cite{Hubbard} states the exponent $13.375$ in place of $14$. Besides GRH it assumes Theorems~5, 6 and~7 and Lemma~9 of~\cite{BSj}. It uses their linear sieve in its printed fixed-level form as a hypothesis, and leaves open whether the sieve condition is needed at every level.
+
+Before this paper, Li and Shen (the Our Proof Project) posted a proof that every even $N\ge4$ has the representation in Theorem~\ref{thm:main}. Their Zenodo record is dated 27 November 2026~\cite{LSZ}. We cite the paper in their GitHub repository~\cite{LS}. Its main theorem~\cite[Theorems~4 and~4.2]{LS} has no GRH hypothesis. Like ours, its proof uses the Lean proof of GRH announced by Alp\"oge, which is reference [15] there, and the same published verification of Goldbach's conjecture below $4\cdot10^{18}$. Their README describes the theorem as holding under Dirichlet GRH. Their Section~2 treats $[42.83,43]$, their Section~4 covers $[43,4600]$ with $2{,}019$ computer-checked closed intervals, and their Section~3 treats $\log N\ge4600$ by an explicit linear sieve. The analytic bounds for Section~4 are in a companion document~\cite{LSB}. Their README counts Sections~2 and~4 together as $2{,}020$ intervals. They report Lean formalizations of Sections~2 and~3, but not of Section~4. Their README says that the main Lean theorems take GRH as a hypothesis, and that a separate entry point, without a GRH hypothesis, supplies the cited proof. We have not checked their Lean code. This paper gives a separate proof and a separately implemented certificate, developed after studying Li and Shen's work and using several of its ideas. Section~\ref{sec:new} lists these ideas and describes how we used their materials.
+
+In their cell list, whose counts agree with the run logs, we count \textbf{294 cells inside $[200,4600]$} and $1{,}725$ cells inside $[43,200]$; no cell straddles $200$. The list is the file \texttt{commands.txt} in the folder \texttt{section-4/} at the commit given in~\cite{LS}. We compare the two certificates at the end of Section~\ref{sec:new}.
+
+Three further public repositories treat related problems. We did not check their proofs, and none is a source for ours. The repository \url{https://github.com/Visio-Vanitas/buchstab-switching} (main branch, commit \texttt{9fdb2b251fd786d527e3}\allowbreak\texttt{69747901cfd55a722a22}, 28 November 2026) states conditional results under GRH for every even $N\ge4$, with at most four and at most three prime factors; the README of its branch \texttt{feat/k2-pure-grh-v436} (commit \texttt{95c0bcbdf38b95fa5b81}\allowbreak\texttt{f6f783e914ccdec10b91}, same date) also states results with at most two prime factors for large $N$ under GRH, and says that the range between $4\cdot10^{18}$ and its large-$N$ threshold is open without further distribution assumptions. The repository \url{https://github.com/subfish-zhou/goldbach-lean} (main branch, commit \texttt{9d4c3a4010d42aedd9e7}\allowbreak\texttt{231bf94386019cfffccc}, 28 October 2026) describes a Lean~4 formalization of Chen's theorem for all sufficiently large even $N$. The README of the repository \url{https://github.com/Patric-Lee/explicit-chens-theorem} (main branch, commit \texttt{1e1f2a957136a2e2afda}\allowbreak\texttt{4b3a276c07474213e88d}, 28 November 2026) states a Lean~4 proof that every even integer at least $3^{119081}$ is a prime plus a prime or a product of two primes, assuming GRH for Dirichlet $L$-functions as its only axiom beyond Lean's standard axioms.
+
+An earlier paper by the author~\cite{Yu200} proves the case $\log N\ge200$ under GRH. Sections~\ref{sec:high} and~\ref{sec:low}, and the parts of Sections~\ref{sec:inputs}--\ref{sec:count} and the appendices that they use, revise and extend material from that paper, with the same certificates for these two ranges. The argument for $42.83\le\log N\le200$ is not in that paper.
+
+\subsection{Main result}
+\begin{theorem}\label{thm:main}
+Every even integer $N\ge4$ can be written as $N=p+m$, where $p$ is prime and $m$ is either a prime or the product of two distinct primes.
+\end{theorem}
+
+Throughout, \emph{GRH} is the following statement: for every modulus $q\ge1$ and every primitive Dirichlet character $\chi$ modulo $q$, each zero of $L(s,\chi)$ with $0<\Re s<1$ satisfies $\Re s=\tfrac12$. The case $q=1$ is the Riemann hypothesis (RH) for $\zeta$. Theorem~\ref{thm:main} follows from three results. The first is the theorem that GRH holds~\cite{Alp,Sernau,Community}. The second is the verification of Goldbach's conjecture by Oliveira e Silva, Herzog and Pardi. The third is the implication proved in this paper.
+
+\begin{theorem}[Implication]\label{thm:impl}
+Assume GRH. Every even integer $N$ with $L=\log N\ge42.83$ can be written as in Theorem~\ref{thm:main}. Moreover, the number of primes $p$ in such representations of $N$ has the following lower bounds.
+\begin{enumerate}
+\item If $L$ lies in row $i$ of Table~\ref{tab:rows}, with parameter $a_i$ and certified margin $\mu_i$, and $z=N^{a_i}$, then the number is at least
+\[
+ \frac23\,\mu_i\,\frac{N\,\Vc_N(z)}L,\qquad \Vc_N(z)=\prod_{\substack{3\le p\le z\\ p\nmid N}}\Big(1-\frac1{p-1}\Big).
+\]
+This normalization depends on the cutoff $z$ of the row. If $L$ is a common endpoint of two rows, both bounds hold.
+\item If $200\le L\le468.438103$, the number exceeds $0.01225\,U_NN/L^2$, where
+\[
+ U_N=2e^{-\gamma}\prod_{p>2}\Big(1-\frac1{(p-1)^2}\Big)\prod_{p\mid N,\ p>2}\frac{p-1}{p-2}.
+\]
+\item If $L\ge468.438103$, the number is at least $K(L)\,U_NN/(2L^2)$. Here $K(L)=K_4(L)$ for $468.438103\le L<640$ and $K(L)=K_6(L)$ for $L\ge640$, with the explicit functions $K_j$ of Section~\ref{sec:concl}. One has $K(L)>0$ throughout, and $K(4600)>0.0532$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Oliveira e Silva, Herzog and Pardi~\cite{OHP}]\label{thm:OHP}
+Every even integer $N$ with $4\le N\le4\cdot10^{18}$ is a sum of two primes.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+If $4\le N<4\cdot10^{18}$, use Theorem~\ref{thm:OHP}. If $N\ge4\cdot10^{18}$, then $\log N\ge\log(4\cdot10^{18})=42.8328\ldots>42.83$. So Theorem~\ref{thm:impl}, whose hypothesis GRH is the theorem of~\cite{Alp,Sernau,Community}, gives the claim. This includes the endpoint $N=4\cdot10^{18}$. The two ranges overlap: both results apply when $42.83\le\log N$ and $N<4\cdot10^{18}$.
+\end{proof}
+
+In particular $4=2+2$. Below $4\cdot10^{18}$ we take $m$ prime, so the condition that the two factors of $m$ are distinct is not needed there. The theorem allows $p=m$, and it allows $p$ to divide $m$.
+
+Li and Shen~\cite{LS} earlier posted the same theorem for every even $N\ge4$, without a GRH hypothesis and relying on the same GRH result. Their argument gives the implication from GRH for every even $N\ge4$. Combined with the same proof of GRH, this implication also gives Theorem~\ref{thm:main}. We claim no priority for the statement of Theorem~\ref{thm:main}. What we claim is described in Section~\ref{sec:new}.
+
+\subsection{Dependence on GRH}\label{sec:grh}
+The only part of GRH used here is the statement above: for primitive characters $\chi$ of every modulus, including modulus $1$, all zeros of $L(s,\chi)$ with $0<\Re s<1$ lie on the critical line. This also covers imprimitive characters. If $\chi$ modulo $q$ is induced by the primitive character $\chi^*$, then
+\[
+ L(s,\chi)=L(s,\chi^*)\prod_{p\mid q}\big(1-\chi^*(p)p^{-s}\big),
+\]
+and every zero of the finite product lies on $\Re s=0$. So $L(s,\chi)$ and $L(s,\chi^*)$ have the same zeros with $0<\Re s<1$. For $q=1$, $L(s,\chi)=\zeta(s)$. By nonvanishing on $\Re s=1$ and the functional equation, the zeros of a primitive $L$-function outside $0<\Re s<1$ are exactly its trivial zeros. For an even nonprincipal character they include $s=0$. The explicit formulas treat the trivial zeros and, for $\zeta$, the pole at $s=1$ separately. We use the cited theorems that assume RH or GRH with this meaning of the hypothesis, which concerns only the zeros with $0<\Re s<1$.
+
+Sections~\ref{sec:inputs}--\ref{sec:cert} prove Theorem~\ref{thm:impl}, that is, the implication from GRH. This argument does not depend on any proof of GRH, and every statement that uses GRH or RH says so. Theorem~\ref{thm:main} itself has no hypothesis. It rests on the formal proof of GRH, written in Lean by Levent Alp\"oge with Claude and announced on 20 November 2026~\cite{Alp}. The announcement says that the proof was found and formalized working with Claude, and the READMEs of~\cite{Sernau,Community} also name Alp\"oge with Claude. An Anthropic web page of 10 August 2026 calls Alp\"oge one of the company's mathematicians~\cite{AnthropicRZ}. We refer to two repositories at fixed commits: \texttt{lsernau/grh-lean}~\cite{Sernau}, directory \texttt{grh/}, and the community repository \texttt{leanprover-community/riemann-hypothesis}~\cite{Community}. The README of the community repository says that its main branch is based on a copy of the readable edition (the directory \texttt{grh/}) of~\cite{Sernau} at the commit below. So our two builds are builds of two versions of one proof.
+
+Our own checks were as follows.
+\begin{itemize}
+\item We built the Lake targets \texttt{Lib}, \texttt{New} and \texttt{Main} of both projects at commits \texttt{72fead102f66}\ldots\ (Lean 4.35.0) and \texttt{9ddcda64e7f4}\ldots\ (Lean 4.37.0-rc1). For~\cite{Sernau} we built the directory \texttt{grh/}; we did not build the other edition, \texttt{grh-compact/}. Our build script requests only the Mathlib cache, which includes Mathlib's dependencies. The other modules in these targets are compiled by Lake. We saved summaries of the builds and the output of the axiom and bridge checks, but not the full build logs.
+\item In both builds, \texttt{\#print axioms} for the theorem \texttt{LFunction\_eq\_zero\_re\_of\_isPrimitive} lists exactly \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\item In both builds, this theorem implies our own Lean statement of GRH, which formalizes the statement above. The short Lean file that checks this compiles, and its theorem depends on the same three axioms.
+\end{itemize}
+We did not run a second proof checker (kernel) on these builds, and we did not audit the whole proof.
+
+No Lean formalisation of the arguments in this paper is included in the ancillary files. The correctness claims for Sections~\ref{sec:inputs}--\ref{sec:cert} rest on the written proofs and on the numerical certificates described in Section~\ref{sec:cert}.
+
+\subsection{Map of the proof}
+All three analytic ranges start from the same weighted count (Lemma~\ref{lem:chen}): an ordinary sifted sum minus a switched triple sum. They use the same pair of Buchstab identities. Table~\ref{tab:map} shows where each part of the argument is used.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.32\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.20\textwidth}@{}}
+\toprule
+Step & $[42.83,200]$, Sec.~\ref{sec:rows} & $[200,468.438103]$, Sec.~\ref{sec:low} & $[468.438103,\infty)$, Sec.~\ref{sec:high}\\
+\midrule
+Pointwise weight, Lemma~\ref{lem:chen} & random marks & $y^3=N$ & $\rho=1,\,2/3$\\
+Recursion on integer moduli & deviations, (\ref{eq:dev}) & deviations, (\ref{eq:dev}) & polynomials; Prop.~\ref{prop:mass}, with exact masses for a head of 4 primes\\
+Grouped small-prime head, Lemma~\ref{lem:fold} & up to 80 primes & 13 primes & ---\\
+Slab sweep, Lemma~\ref{lem:slab} & Cor.~\ref{cor:box}, per box & moving head entry & ---\\
+Progressions, Lemma~\ref{lem:smooth} & (b), (c), (d) & (b) & (a)\\
+Contour heights, Lemma~\ref{lem:heights} & both kernels & both kernels & Lemma~\ref{lem:smooth}(a)\\
+Prime measures to integrals, Lemma~\ref{lem:cake} & yes & yes & yes\\
+Compact explicit formula, Lemma~\ref{lem:compact} & yes & yes & ---\\
+Completed residues, Lemma~\ref{lem:complete} & yes & yes & centering instead\\
+Large sieve, Lemma~\ref{lem:LS} & --- & --- & yes\\
+\bottomrule
+\end{tabular}
+\caption{Where each step is used. A dash means that the range does not need the step.}
+\label{tab:map}
+\end{table}
+
+\subsection{Contributions and sources}\label{sec:new}
+Compared with the works cited here, our contributions are the following. We make no claim of priority beyond this comparison, and we have not established priority for the individual arguments.
+\begin{enumerate}
+\item[(N1)] The combination in Section~\ref{sec:weights}: an unaveraged two-sided Buchstab-type recursion on integer moduli, with integer caps and with a lower bound replaced by zero when it is not positive. On the half-line this choice uses the model mass; on the two bounded ranges it also uses the certified progression error. Each of these ideas has precursors, listed below.
+\item[(N2)] The comparison of this recursion with the linear sieve (Proposition~\ref{prop:mass}), proved by induction from an exact four-prime certificate. The comparison intervals, and the idea of a factor slightly below $1$ with a bounded additive allowance, come from~\cite[\S3.1, pp.~19--20]{LS}.
+\item[(N3)] Our certificates for one row on $[200,468.438103]$ and seven rows on $[42.83,200]$, with their parameters and margins. They include the slab domination proof, the suffix-minimum argument (Corollary~\ref{cor:box}) and the cancellation of $\Delta(aL)$ and $\tau_N$ (Section~\ref{sec:match}). Bounds that are uniform on a closed interval, and charges for progression error in a stopping rule, also appear, respectively, in~\cite[\S4]{LS} and~\cite[\S1.17.1]{LSB}. The certificates also use the ideas credited in (B1)--(B4).
+\item[(N4)] The combination of these certificates with the half-line bound of Section~\ref{sec:high} into a proof of Theorem~\ref{thm:impl}.
+\end{enumerate}
+Neither determinism nor adaptive stopping is new in itself. Li and Shen describe their averaged Rosser weight as deterministic~\cite[\S3.1, p.~19]{LS}, and they select stopping prefixes by comparing costs in~\cite[\S1.17.1, p.~20]{LSB}. Those costs are a model gap and a progression fee. With $R_p=1/(1-g_p)$ and no progression error, the two updates in~(\ref{eq:dev}) are the normalized updates of~\cite[\S1.2, pp.~2--3]{LSB}, apart from their support tests and our cap at $1$. Buchstab's iteration and the trivial lower bound $0$ are described in~\cite[\S\S2--3 of the preprint]{ILR}. Combinatorial sieves whose stopping rule is chosen by an optimization are in Brady~\cite[\S7.1]{Brady}.
+
+The proofs also use several supporting estimates, which we did not find in~\cite{LS,LSB}; we make no wider priority claim. They are:
+\begin{itemize}
+\item the differenced prime weight $(1-v/N)_+-(1-v/\sqrt N)_+$, whose Mellin transform has no pole at $0$ (its first term is the triangular weight of~\cite[\S1.1]{LSB});
+\item a signed first-order correction at the product boundary of the switched triple integral;
+\item a table for odd smooth squarefree moduli, whose recursion uses the standard Chebyshev--Hildebrand log-count method (cf.~\cite{Hildebrand});
+\item the pairing of the large prime $s$ with $qr$ in the bilinear character sum;
+\item the completion to unit residues (Lemma~\ref{lem:complete}), but not the prime windows;
+\item the version with cofactor coprime to $6$ (Lemma~\ref{lem:sample}) of the odd-multiple bound for square divisors in~\cite[p.~7]{LS} and~\cite[\S1.9.1]{LSB};
+\item the three-resolvent bound for the zeros and its averaged constants (Lemma~\ref{lem:smooth}(c) and~(d)); the averaging argument itself is from~\cite[pp.~6--7]{LS};
+\item the moments of truncated heads for general degrees (Lemma~\ref{lem:moments}(ii)--(iv));
+\item random marks in the ordinary weight, and the positive-tangent bound for the triple mass (Section~\ref{sec:rows}).
+\end{itemize}
+
+The borrowed ingredients are the following.
+\begin{enumerate}
+\item[(B1)] Chen's weighted count with the half weight on medium primes, and the switching principle, in Halberstam's form~\cite{Halberstam}. The linear-sieve functions $F,f$ and their delay equations~\cite{FI}. The half-weight count with an extra charge for square divisors is also in~\cite[\S1.3, (3)]{LSB}. The half/full split of the square charge, and the two half-tails obtained from it, are in~\cite[(2.1), p.~3 and pp.~8--9]{LS}. The full charge $2N/z$ and the charge $y+1$ in Sections~\ref{sec:high} and~\ref{sec:low} follow~\cite[(3.1), p.~18]{LS}. The coefficient $\frac14$ for ordered pairs of large primes is in~\cite[p.~3]{LS} and~\cite[\S1.4]{LSB}. The coefficient $\frac16$ for three large primes, which is our $\frac14\cdot\frac23$ in Section~\ref{sec:high}, is also in~\cite[\S1.4]{LSB}. Bounding small switched primes by unique factorization, with the extra factor $n/N$ for the quadratic weight, follows~\cite[pp.~3,~17]{LS} and~\cite[\S\S1.4, 1.9.1]{LSB}. The bound for square divisors refines the odd-multiple bound $N/(12q^2)+\frac14$ of~\cite[p.~7]{LS} and~\cite[\S1.9.1]{LSB}. The charges for the $\frac14$ terms, the proper prime powers and $m=1$ follow~\cite[p.~8]{LS}. The first-power credit for primes dividing $N$ is in~\cite[pp.~4,~7,~9]{LS}; in Section~\ref{sec:match} we cancel it against the switched loss.
+\item[(B2)] The comparison coordinate $X_p=W(x)\log x/W(p)$, its scaled form $s=0.74130/(LW(p))$ in Sections~\ref{sec:low} and~\ref{sec:rows}, and the interval $[X_p,X_p/(1-g_p)]$ of Lemma~\ref{lem:comparison}. These intervals are exactly the ``prime-label'' intervals $[J_x(p),J_x(p)/(1-g(p))]$ of Li--Shen~\cite[\S3.1, pp.~19--20]{LS}. There the label carries the probability density $J_x(p)/(g(p)\tau^2)$ and averages Rosser weights. We use no averaging, and we prove the one-step inequality directly (Lemma~\ref{lem:comparison}). Comparing their label with a constant multiple of $\log p$, with a constant slightly below $1$, and paying for small primes by a bounded additive term also appears there (p.~19). Our constants and our induction are different.
+\item[(B3)] In both bounded ranges:
+\begin{itemize}
+\item the quadratic weight $t(1-t)$ with reference mass $N/6$~\cite[pp.~3--4]{LS}, \cite[\S1.9]{LSB}, with the cost of at most $L/4$ for the powers of each removed prime~\cite[pp.~4--5]{LS};
+\item adding up the signed coefficients that share a primitive conductor, and only then taking absolute values~\cite[pp.~6, 16--17]{LS}, \cite[\S1.7, (14)]{LSB}. The formulas for $B_0$ and $B_1$ for an exact head are in~\cite[p.~6]{LS};
+\item removing powers of head primes from the sequence~\cite[pp.~5--6]{LS}, \cite[\S1.3.1, pp.~3--4]{LSB};
+\item plateau windows for prime variables~\cite[pp.~9--10]{LS}, \cite[\S\S1.4, 1.6, 1.15]{LSB}. The common window for the two large primes, its upper plateau end set by the lower end of the range of $q$, and the falling ramp beyond it follow~\cite[p.~9]{LS};
+\item Mellin separation of $q,r,s$ under one primitive character, with pointwise bounds for smoothed prime sums~\cite[\S2.3, pp.~12--14]{LS}, \cite[\S\S1.5--1.6, pp.~5--7]{LSB};
+\item the explicit formula for trapezoidal windows~\cite[(2.11), p.~13]{LS}, \cite[(8)]{LSB}, and the total-variation bound that counts the corner jumps and the smooth pieces~\cite[(9)]{LSB}. The charges for trivial zeros and prime squares follow~\cite[p.~14]{LS} and~\cite[\S1.5]{LSB}. The digamma bound and the zero count with $\log(4+|t|)$ follow~\cite[(2.2)--(2.3), (2.10)]{LS} and~\cite[(10), (25)]{LSB}. The split of the Mellin integral at $|t|=1$ in Appendix~\ref{app:windows} follows~\cite[\S\S1.5--1.6]{LSB}.
+\end{itemize}
+The convolution kernel $2\log((v-h)/h)/v$ is classical. It is the unnumbered kernel $H(w)$ in~\cite[p.~11, after (2.8)]{LS}. Replacing the prime measures by integrals one after the other, with Fubini, also appears in~\cite[pp.~10--11]{LS}; our version uses Lemma~\ref{lem:cake}. The normalization by $t=e^{-\tau}$, the bound $4/27$, the omission of the upper window cutoffs and the use of an increasing kernel appear there too. Section~\ref{sec:rows} uses a version of the kernel with two different cutoffs. For the quadratic weight we also use the zero-sum comparison at $\alpha=1.93$ and the individual-character Hadamard estimate of~\cite[(2.2)--(2.5), pp.~4--5]{LS}, \cite[\S1.9, (16); \S1.18, (30)]{LSB}. Lemma~\ref{lem:smooth} gives the particular constants and contour-remainder bounds used here.
+\item[(B4)] Only in Section~\ref{sec:rows}:
+\begin{itemize}
+\item The weight $W_L$ is the weight $W_J$ with $J=4$ of~\cite[\S1.9.2, p.~10]{LSB}, with $L$ in place of $b$; see also~\cite[p.~9]{LS}. The bound (\ref{eq:WL}) is used there in the same way. The form $e^{-\omega}W_L(e^{-\omega})$ and its bound $4/27$ follow~\cite[p.~10]{LS}.
+\item The two first-prime bands, with one window for both large primes on each band, an upper plateau end that depends on the lower end of the band, and a falling ramp beyond it, follow~\cite[p.~9]{LS}. Writing a rising ramp as an average of sharp cutoffs, for two large primes with independent cutoffs, and using that the kernel increases follow~\cite[pp.~10--11]{LS}. Replacing $L$ by a right endpoint in the kernel, and using that the inner integral is nonincreasing in the exponent of $q$, also follow~\cite[p.~11]{LS}. We also use such an average of cutoffs for the ordinary weight, with the same random marks in the switched sum.
+\item Using the signed exact discrepancy of the reciprocal sum at the left endpoint also appears in~\cite[pp.~7--8, 11]{LS}. So does clipping the constant in the averaged fee at $0$ (p.~7).
+\item Truncated heads: an exact head times a second-order Bonferroni tail, its signed conductor moments, and monotonicity when primes are removed appear in~\cite[pp.~6, 9, 16--17]{LS}; see also~\cite[\S1.10.1, (17)]{LSB}. Lemma~\ref{lem:moments} gives versions for general degrees and both parities.
+\item Averaging the zero bound over the twists, for $q$ and for $q^2$ with $q\ge59$, follows~\cite[(2.4), p.~5; pp.~6--7]{LS}. This includes the parity, Euler-product, prime-power and pole steps. We use it with our three-resolvent bound, which gives the constant $-0.29718$.
+\item The inequality $\Re(K_0/K_j)\ge1$ is equivalent to $\Re R_j\ge|R_j|^2$, with $R_j=K_j/K_0$, in~\cite[p.~15]{LS} and~\cite[\S1.9.2]{LSB}. The bound $|\widetilde W_L|\le|K_0|$ is the one in~\cite[p.~15]{LS}; we replace their last step by a convexity argument. The substitution $4/(4+|\tau|)$, the resulting quadratic factors, and the use of the logarithmic moments of order $0$, $1$ and $2$ also follow~\cite[pp.~15--16]{LS} and~\cite[\S1.9.2, p.~11]{LSB}. We compute these moments by a different integration.
+\item Lemma~\ref{lem:env} uses the area, derivative masses and variations of the window, and a Poisson-type bound for the zeros, as in~\cite[pp.~12--14]{LS} and~\cite[\S1.5, (9); \S1.12, (25)--(26); \S1.15.1]{LSB}. This includes the digamma bound and the formula for the window area. The treatment of prime powers, with a change at exponent $25$, follows~\cite[\S1.12.1, p.~16]{LSB}. We make these bounds uniform on a box and compute the Poisson-type constant by a different method.
+\item The form $H+B/m$ of the second-moment bound, and its companion integral, follow~\cite[\S1.5, pp.~6--7; \S1.11, (21)]{LSB}; see also~\cite[(2.14)]{LS}. The two-sided count follows~\cite[p.~14]{LS}. Choosing between one and two pointwise bounds follows~\cite[\S\S1.5--1.6]{LSB}. A related correction for small values of the first prime variable is in~\cite[\S1.10.3, p.~13]{LSB}; ours uses Minkowski's inequality.
+\end{itemize}
+We prove the versions that we use.
+\item[(B5)] In Section~\ref{sec:high}, the two delay-equation formulas with $I_0$ and $I_1$ follow~\cite[p.~23]{LS}. Five further steps follow~\cite[\S3.2, pp.~22--23]{LS}: the division into geometric blocks, the restriction of both columns at a fixed complementary modulus, the split between small and large conductors, the large-sieve bound, and the cost of centering on unit residues. The restriction of the columns, the split and the large-sieve bound are also in the earlier~\cite[Lemma~9 and its proof]{BS}. The elementary charges follow~\cite[(3.1), (3.11)]{LS}, and the half-line argument by monotonicity follows~\cite[\S3.3]{LS}. We use other weights and parameters, and we pair $qr$ with $s$ instead of $q$ with $rs$. The factorization behind (\ref{eq:V}) is also the one used for~\cite[(3.3), p.~21]{LS}. The bound (\ref{eq:logsum}) for $-\zeta'/\zeta$ is in~\cite[\S1.5, after (10); \S1.12]{LSB}.
+\item[(B6)] Explicit inputs due to Lee--Nosal~\cite{LN}, Lee~\cite{Lee}, Schoenfeld~\cite{Schoenfeld}, Ernvall-Hyt\"onen--Paloj\"arvi~\cite{EP} (through~\cite[Lemma~3]{BS}) and B\"uthe~\cite{Buthe} (see also~\cite{LP}), the squarefree sums of~\cite[Lemma~5]{BS}, and the multiplicative large sieve~\cite[Theorem~7.13]{IK}. They are listed in Section~\ref{sec:inputs} with their ranges of validity.
+\end{enumerate}
+
+We studied the documents of Li and Shen. During an earlier audit of their certificate we also read parts of its source code and used its command list and run logs as data. According to our records, we ran no code from their repository. Our final certificate does not import their code, and it takes no cells, margins or certificate output from them. Some values coincide. The choice $\alpha=1.93$ follows~\cite{LS,LSB}. The left endpoint $42.83$, the degree $4$ in $W_L$, the condition $q\ge59$ in Lemma~\ref{lem:smooth}(d) and the change at exponent $25$ in Lemma~\ref{lem:env} also occur there. In Section~\ref{sec:low}, $b=\frac13$ and the falling ramps of length $1$ also occur in~\cite[\S3.1; p.~9]{LS}, and the value $a=0.094$ also occurs in their command list. In Section~\ref{sec:rows}, some sieve exponents, such as $a=0.096$ and $b=0.349$, also occur in their command list. The exponents of the seven rows were chosen from a search grid. Our records do not show where the value $a=0.094$ or this grid came from.
+
+\emph{Comparison of certificates.} Li and Shen report $2{,}019$ computer-checked cells on $[43,4600]$, a separate argument on $[42.83,43]$, and an analytic half-line from $4600$. Their README counts the first two parts as $2{,}020$ intervals. We use eight rows on $[42.83,468.438103]$, each with one final sign test, and one half-line from $468.438103$. After the uniform checks described in Section~\ref{sec:high}, including the positive slope in Proposition~\ref{prop:high}, the final sign tests of the half-line are at two points, $468.438103$ and $640$. These numbers are not like for like. Each of our rows uses internal boxes or entries in $L$. The seven rows use $22$, $28$, $42$, $53$, $25$, $35$ and $44$ boxes, $249$ in total (Table~\ref{tab:rows}): $149$ for the ordinary sieve and $100$ for the switched sieve. The row on $[200,468.438103]$ uses $2{,}472$ and $3{,}079$ slabs in its two sweeps, with $37$ head entries each. Boxes and entries only build the envelopes of a row; each row has a single final sign test. We make no comparison of computing time or of the total number of elementary checks.
+
+\subsection{Notation}
+Table~\ref{tab:notation} lists the notation that is used in more than one section. The letters $a,b,d$ and the cutoffs $z=N^a$, $y=N^b$, $x=N^d$ have different values in Sections~\ref{sec:high}, \ref{sec:low} and~\ref{sec:rows}; each section states its own. A few other letters, such as $D$, $J$, $K$, $T$, $H$ and $\ell$, also have local meanings, which are stated where they are used.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{.22\textwidth}p{.72\textwidth}@{}}
+\toprule
+$L$, $g_p$, $R_p$ & $L=\log N$, $g_p=1/(p-1)$, $R_p=(1-g_p)^{-1}=(p-1)/(p-2)$\\
+$e(t)$ & $3te^{-t/2}/(8\pi)$\\
+$W(t)$, $\Wc(t)$ & $\prod_{3\le p<t}(1-g_p)$ and $\prod_{3\le p\le t}(1-g_p)$, over all odd primes\\
+$V_N(t)$, $\Vc_N(t)$ & the same products over odd primes $p\nmid N$; $V_P=\prod_{p\in P}(1-g_p)$ for a set $P$\\
+$C_*$, $U_N$, $u_0$ & $C_*=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})$, $U_N=C_*\prod_{p\mid N,\,p>2}(1-g_p)^{-1}$, $u_0=0.74130$\\
+$W_0(t)$, $W_L(t)$ & $t(1-t)$ and $t(1-t)\bigl(1-\sum_{j=1}^4t^j/(jL)\bigr)$ on $[0,1]$, and $0$ elsewhere\\
+$I_p$, $I_d$ & indicator of the event ``$p$ divides $m$'', and $I_d=\prod_{p\mid d}I_p$\\
+$\E$ & expectation when the $I_p$ are independent with $\E I_p=g_p$\\
+$U(D)$, $A(D)$ & upper and lower sieve polynomials at an integer cap $D$ (Section~\ref{sec:recursion})\\
+$M$ & reference mass of a source\\
+$(u,l)$ & upward and downward deviations of a state (Section~\ref{sec:dev}); arrays of them are indexed by $i$ with $\log m\le iL/G$\\
+$Z(\chi)$ & $\sum_\rho|(\rho+1)(\rho+2)|^{-1}$ over the nontrivial zeros of $L(s,\chi)$\\
+$\delta_\chi$ & $1$ if $\chi$ is principal, and $0$ otherwise\\
+$\Delta$, $\Delta_\pm$, $D$, $\Omega$ & reciprocal-prime discrepancy and its certified bounds (Section~\ref{sec:harm})\\
+$[\lambda,\Lambda]$, $[A,H]$ & a row, and one of its boxes, both as ranges of $L$ (Section~\ref{sec:rows})\\
+\bottomrule
+\end{tabular}
+\caption{Notation.}
+\label{tab:notation}
+\end{table}
+
+\section{Explicit inputs}\label{sec:inputs}
+
+Write $e(t)=3te^{-t/2}/(8\pi)$, $g_p=1/(p-1)$ and $W(t)=\prod_{3\le p<t}(1-g_p)$ over all odd primes. Put $C_*=2e^{-\gamma}\prod_{p>2}(1-(p-1)^{-2})$, so that $U_N=C_*\prod_{p\mid N,\,p>2}(1-g_p)^{-1}$. Let $V_N(t)=\prod_{3\le p<t,\ p\nmid N}(1-g_p)$. Finally, let $\Wc(t)$ and $\Vc_N(t)$ be the same two products over $p\le t$ instead of $p<t$.
+
+\begin{lemma}[Lee--Nosal {\cite[Cor.~1.3]{LN}}]\label{lem:LN}
+Assume RH. For $x\ge24.4$,
+\[
+ \Big|\sum_{p\le x}\frac1p-\log\log x-B\Big|\le e(\log x),\qquad
+ \Big|e^{\gamma}\log x\prod_{p\le x}\Big(1-\frac1p\Big)-1\Big|\le e(\log x),
+\]
+and the same bound holds for the inverse Mertens product. For $x\ge43.1$ the weighted sum satisfies~\cite[(4)]{LN}
+\[
+ \Big|\sum_{p\le x}\frac{\log p}p-\log x-E\Big|\le\frac{3(\log x)^2}{8\pi\sqrt x}.
+\]
+Here $B$ and $E$ are absolute constants. Taking limits from below, the same bounds hold for sums and products over $p<x$ when $x$ exceeds the stated endpoint.
+\end{lemma}
+
+\begin{lemma}[Schoenfeld {\cite[Cor.~1]{Schoenfeld}}]\label{lem:S}
+Assume RH. Then $|\pi(x)-\li(x)|\le\sqrt x\log x/(8\pi)$ for $x\ge2657$.
+\end{lemma}
+
+The range matters. The bound fails at $x=3$, where the left side is $0.163588\ldots$ and the right side is $0.075712\ldots$; the range $x\ge3$ printed in~\cite[Lemma~1]{BS} should therefore be read as $x\ge2657$. We use Lemma~\ref{lem:S} only for $x\ge y=N^b$ in Section~\ref{sec:high}, where $\log x>143$.
+
+\begin{lemma}[{\cite[Lemma~3]{BS}}, from~\cite{EP}]\label{lem:BS3}
+Assume GRH. If $3\le d\le\sqrt{X_2}$, $x\ge X_2\ge4\cdot10^{18}$ and $(a,d)=1$, then $|\pi(x;d,a)-\li(x)/\varphi(d)|\le q_G(X_2)\sqrt x\log x$. Here $q_G$ is an explicit function of $\log X_2$ and $X_2$ with $q_G(X_2)\le0.640$.
+\end{lemma}
+
+\begin{lemma}[{\cite[Lemma~5]{BS}}]\label{lem:BS5}
+For $x\ge10^9$, $\sum_{n\le x}\mu^2(n)/\varphi(n)\le1.1\log x$.
+\end{lemma}
+
+\begin{lemma}[Lee {\cite[Cor.~4.4, Table~5]{Lee}}]\label{lem:Lee}
+Assume GRH, and let $\chi$ be a nonprincipal character of modulus $r$ with $3\le r\le e^{100}\le x$. Then $|\vartheta(x,\chi)|<0.25\sqrt x\log^2x$.
+\end{lemma}
+
+\begin{proof}
+The admissible constants of~\cite{Lee} are valid for $x\ge x_0\ge\max(e^{10},r)$. Take $x_0=e^{100}$, which is allowed because $r\le e^{100}$. The row $\log x_0=100$ has $\Omega_0=2.67049$, $\Omega_1=2.16984\cdot10^{-18}$ and $\Omega_2<0$, and the prime-power allowance is $1.44270$. Since $\log r\le\log x$ and $\log x\ge100$, the ratio of the bound to $\sqrt x\log^2x$ is at most
+\[
+ \frac1{8\pi}+\frac1{2\pi}+\frac{1.443+2.671}{100}+\frac1{100^2}<0.2401837<0.25.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[B\"uthe {\cite[Thm.~2, (1.6)--(1.7)]{Buthe}}]\label{lem:Buthe}
+For $10^6\le x\le10^{19}$ we have $0\le x-\vartheta(x)\le1.95\sqrt x$. This holds without any hypothesis.
+\end{lemma}
+
+The range stated in~\cite{LP} (Prop.~2.1, quoting B\"uthe) is $1427\le x\le10^{19}$. We use the bound only for $x\ge10^6$, and the scripts assert this.
+
+\begin{lemma}[Multiplicative large sieve {\cite[Thm.~7.13]{IK}}]\label{lem:LS}
+For complex $a_n$,
+\[
+ \sum_{r\le Q}\frac r{\varphi(r)}\sideset{}{^*}\sum_{\chi\bmod r}\Big|\sum_{n\le X}a_n\chi(n)\Big|^2\le(X+Q^2)\sum_{n\le X}|a_n|^2,
+\]
+where $\sum^*$ runs over primitive characters.
+\end{lemma}
+
+We also need smoothed explicit formulas. For a primitive character $\chi$ put
+\[
+ Z(\chi)=\sum_\rho\frac1{|(\rho+1)(\rho+2)|},
+\]
+where $\rho$ runs over the nontrivial zeros of $L(s,\chi)$ with multiplicity. For any character $\omega$, let $\omega^*$ be the primitive character that induces it. Parts (a)--(d) are proved in Appendix~\ref{app:contour}. For part~(d), cf.~\cite[(2.4), p.~5; pp.~6--7]{LS}, where the zero bound is averaged over the twists in the same way; for the other sources see (B3) and (B4).
+
+\begin{lemma}[Smoothed progressions]\label{lem:smooth}
+Assume GRH and let $\chi$ be primitive of conductor $f_0$. Let $\delta_\chi$ be $1$ if $\chi$ is principal and $0$ otherwise. Let $N\ge4$, $L=\log N$ and $W_0(t)=t(1-t)$ on $[0,1]$.
+\begin{enumerate}
+\item[(a)] For $w(v)=(1-v/N)_+-(1-v/\sqrt N)_+$,
+\[
+ \Big|\sum_v\Lambda(v)\chi(v)w(v)-\delta_\chi\tfrac{N-\sqrt N}{2}\Big|\le(\sqrt N+N^{1/4})\Big(\frac{\log f_0}{\sqrt3}+8\Big)+\frac L2+2N^{-1/4}(\log f_0+25).
+\]
+\item[(b)] The sum $\sum_v\Lambda(v)\chi(v)W_0(v/N)$ differs from $\delta_\chi N/6$ by at most $\sqrt N\,Z(\chi)+\frac12+(\log f_0+25)N^{-1/2}$. Moreover, $Z(\chi)\le0.26\log f_0+0.5$.
+\item[(c)] $Z(\chi)\le0.254602\log f_0-0.09378+\frac7{12}\delta_\chi$.
+\item[(d)] Let $q\ge59$ be prime and $e\in\{1,2\}$. Let $\chi'$ be primitive, with conductor $f'$ coprime to $q$. Then
+\[
+ \frac1{\varphi(q^e)}\sum_{\psi\bmod q^e}Z\big((\psi\chi')^*\big)\le0.254602\log(q^ef')-0.29718+\frac7{12}\cdot\frac{\ind_{f'=1}}{\varphi(q^e)} .
+\]
+\end{enumerate}
+\end{lemma}
+
+\section{Deterministic sieve weights}\label{sec:weights}
+
+Let $x\ge3$, and list the odd primes $p<x$ with $p\nmid N$ (the \emph{eligible} primes) in increasing order. For an integer $m$ put $I_p=\ind_{p\mid m}$ and $J=\prod_p(1-I_p)$. In the comparison model $\E$ the $I_p$ are independent with $\E I_p=g_p$. Thus $\E I_d=1/\varphi(d)$ for odd squarefree $d$, and $\E J=V_N(x)$. In Section~\ref{sec:rows} the list runs over $p\le x$, and $V_N$ is replaced by $\Vc_N$.
+
+\subsection{The recursion}\label{sec:recursion}
+For an integer cap $D\ge1$ we define polynomials $U(D)$ and $A(D)$ in the $I_p$. Both equal $1$ on the empty list. Let $p$ be the last listed prime and write ``old'' for the list without $p$. If $p>D$, set $U=U_{\rm old}(D)$ and $A=0$. Otherwise, with $d=\lfloor D/p\rfloor$, set
+\[
+ U=U_{\rm old}(D)-I_pA_{\rm old}(d),\qquad B=A_{\rm old}(D)-I_pU_{\rm old}(d),
+\]
+and $A=B$ if $\E B>0$, $A=0$ otherwise. The choice depends only on the model, never on $N$-dependent data beyond the list of eligible primes.
+
+\begin{lemma}\label{lem:bracket}
+For every Boolean input $A\le J\le U$. The polynomials have coefficients in $\{-1,0,1\}$, supported on squarefree $d\le D$ composed of listed primes, and $\E A\ge0$.
+\end{lemma}
+
+\begin{proof}
+Induct on the list. If $I_p=0$, the old bounds apply. If $I_p=1$, then $J=0$, while $U=U_{\rm old}(D)-A_{\rm old}(d)\ge J_{\rm old}-J_{\rm old}=0$; the lower bound is symmetric. The branches with and without $p$ have disjoint monomials, which gives the coefficient bound. The model mass is nonnegative by construction.
+\end{proof}
+
+For example, at cap $13$ the lower polynomial for $3,5,7,11,13$ is $0$. With $3$ deleted it is $1-I_5-I_7-I_{11}-I_{13}$; both facts are checked by \texttt{p8\_weights.py}.
+
+\subsection{Mass comparison}
+Let $F,f$ be the dimension-one linear-sieve functions: $F(s)=2e^\gamma/s$ for $1\le s\le3$, $f(s)=0$ for $s\le2$, $(sF(s))'=f(s-1)$ for $s>1$ and $(sf(s))'=F(s-1)$ for $s>2$. Here $F$ decreases, $f$ increases, $F(s)\ge2e^\gamma/s$ for $s\ge1$ and $f(s)=2e^\gamma\log(s-1)/s$ for $2\le s\le4$~\cite[Ch.~11]{FI}. Before an eligible prime $p$, define the coordinate
+\[
+ X_p=\frac{W(x)\log x}{W(p)},\qquad X_p'=\frac{X_p}{1-g_p}.
+\]
+The final coordinate is $\log x$. Fix $k=0.99978$ and $\beta=1.542$. For a real budget $B\ge0$ use the cap $\lfloor e^B\rfloor$ and put $T=kB+\beta$. A factor slightly below $1$ with a bounded additive allowance is also used in~\cite[\S3.1, p.~19]{LS}; see (B2).
+
+\begin{lemma}\label{lem:comparison}
+Let $X>0$ with $k\log p\le X$ and $X'=X/(1-g_p)$. If $T\ge X'$, then
+\[
+ F(T/X)-\frac X{X'}F(T/X')=X\int_X^{X'}f\Big(\frac Tu-1\Big)\frac{du}{u^2}\le g_p\,f\Big(\frac{T-k\log p}X\Big).
+\]
+If $T>2X'$, the same holds with $F$ and $f$ exchanged and the inequality reversed.
+\end{lemma}
+
+\begin{proof}
+Put $\Phi(u)=(T/u)F(T/u)$. The delay equation gives $\Phi'(u)=-(T/u^2)f(T/u-1)$ for $T/u>1$. Integrating over $[X,X']$ and multiplying by $X/T$ gives the identity. On $[X,X']$ we have $T/u-1\le T/X-1\le(T-k\log p)/X$, because $k\log p\le X$, and $f$ increases. Finally $X\int_X^{X'}u^{-2}\,du=1-X/X'=g_p$. The exchanged version is identical, using $(sf)'=F(s-1)$ and that $F$ decreases.
+\end{proof}
+
+\begin{proposition}\label{prop:mass}
+Let $x\ge13$ and $u_0:=0.74130$. Assume that
+\begin{equation}\label{eq:hyp}
+ W(x)\log x\ge u_0\qquad\text{and}\qquad X_p\ge k\log p\quad\text{for every prime }13\le p<x.
+\end{equation}
+Consider the prefixes that end after all four head positions $3,5,7,11$. Any of these four primes, and any later prime, may be missing because it divides $N$. Then at the end of each such prefix with coordinate $X$, and for every $B\ge0$,
+\begin{equation}\label{eq:mass}
+ \frac{\E U}{V}\le F(T/X)\quad(T\ge X),\qquad \frac{\E A}{V}\ge f(T/X),
+\end{equation}
+where $V$ is the model survival mass of the prefix. In particular, at cap $\lfloor e^{(tL-\beta)/k}\rfloor$ and cutoff $x=N^\theta$, the normalized masses are bounded by $F(t/\theta)$ (if $t\ge\theta$) and $f(t/\theta)$.
+\end{proposition}
+
+Shorter prefixes inside the head are not covered. The $65$ exact checks below certify (\ref{eq:mass}) at the end of the head, and the induction continues from there.
+
+\begin{proof}
+We induct over the primes $p\ge13$, starting from the end of the head. Before every such $p$ we have $X=X_p\ge k\log p$ by (\ref{eq:hyp}). Also $X\ge u_0/W(p)\ge X_0:=u_0/W(13)>2.6357>\beta$.
+
+A deleted prime changes neither polynomial nor $V$, and it increases $X$. Since $F(T/X)$ increases and $f(T/X)$ decreases in $X$, (\ref{eq:mass}) is preserved. At an eligible $p$, independence gives
+\[
+ \frac{\E U}{V_{\rm new}}=\frac1{1-g_p}\Big(\frac{\E U_{\rm old}}{V_{\rm old}}-g_p\frac{\E A_{\rm old}(d)}{V_{\rm old}}\Big),
+\]
+where the child has budget $B-\log p$, that is, $T-k\log p$. If $B\ge\log p$ and $T\ge X'$, Lemma~\ref{lem:comparison} closes the upper induction. If $B<\log p$, then $T<k\log p+\beta<2X$. Hence $f(T/u-1)=0$ on $[X,X']$. Since $U$ is unchanged, the identity in Lemma~\ref{lem:comparison} gives the upper bound whenever $T\ge X'$. For the lower bound let $T>2X'$. Then $T>2X$, so $B\ge\log p$. Moreover $T-k\log p\ge2X'-X\ge X$, so the child's upper bound applies, and the exchanged form of Lemma~\ref{lem:comparison} closes the induction. Replacing a negative candidate by $0$ only increases the mass. When $T\le2X'$ we have $f(T/X')=0\le\E A/V$.
+
+\emph{Head.} For each of the $16$ eligible subsets of $\{3,5,7,11\}$ and each cap, the script computes $U,A$ and their masses in exact rationals. It checks both pointwise signs on every divisibility pattern, recomputes each mass from the coefficients, and verifies (\ref{eq:mass}) at coordinate $X_0$. Between consecutive subset products $m<m'$ the polynomials are constant. The hardest point is $s=(k\log m'+\beta)/X_0<4$, where $F(s)\ge2e^\gamma/s$ for $s\ge1$ and the explicit form of $f$ apply. This gives $65$ finite checks. Once the cap reaches the full subset product, both polynomials are exact and $f\le1\le F$. The checks suffice because the true coordinate at the end of the head is $X_{13}=W(x)\log x/W(13)\ge X_0$ and (\ref{eq:mass}) is monotone in $X$.
+\end{proof}
+
+\begin{lemma}\label{lem:hyp}
+Assume RH. Let $\epsilon=9\cdot10^{-8}$, $a=0.092096$, $L\ge467$ and $x=N^\theta$ with $a\le\theta\le1$. Then (\ref{eq:hyp}) holds, and
+\begin{equation}\label{eq:V}
+ W(x)\log x\ge(1-\epsilon)C_*>u_0,\qquad 1-\epsilon<\frac{V_N(x)\log x}{U_N}<1+\epsilon.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For real $t>2$ we have
+\[
+ W(t)=2\prod_{p<t}\Big(1-\frac1p\Big)\prod_{3\le p<t}\Big(1-\frac1{(p-1)^2}\Big).
+\]
+The tail of the second product is at least $1-\sum_{j\ge t}(j-1)^{-2}\ge1-1/(t-2)$. For $t>24.4$, Lemma~\ref{lem:LN} therefore gives
+\begin{equation}\label{eq:W}
+ W(t)\log t\ge(1-e(\log t))C_*,\qquad \frac1{W(t)\log t}\ge\frac{1-e(\log t)}{C_*}\Big(1-\frac1{t-2}\Big).
+\end{equation}
+The upper bound $W(t)\log t\le(1+e(\log t))C_*/(1-1/(t-2))$ follows in the same way. Primes $p\mid N$ with $p\ge x$ multiply the ratio $V_N(x)\log x/U_N$ by at least $1-L/((x-1)\log 2)$, and primes below $x$ cancel. All these corrections are largest at $x=N^a$ and $L=467$. There the script checks that the resulting factors lie between $1-\epsilon$ and $1+\epsilon$, and that $(1-\epsilon)C_*>u_0$. This proves (\ref{eq:V}).
+
+For $13\le p<10^8$ we use the sufficient condition $X_p\ge u_0/W(p)>k\log p$. The script verifies it at each of these primes while it enumerates all $5{,}761{,}454$ odd primes below $10^8$. For $p\ge10^8$ we use the actual coordinate. By (\ref{eq:V}) and (\ref{eq:W}) at $t=p$,
+\[
+ \frac{X_p}{\log p}=\frac{W(x)\log x}{W(p)\log p}\ge(1-\epsilon)\,(1-e(\log p))\Big(1-\frac1{p-2}\Big)>0.99978001>k.
+\]
+The middle expression increases for $p\ge10^8$, and its value at $10^8$ is $0.9997800193\ldots$. In the tail one cannot replace $W(x)\log x$ by the smaller number $u_0$: the same argument would then give less than $0.99977<k$.
+\end{proof}
+
+Lemma~\ref{lem:hyp} is applied only at $x=N^a$ and $x=N^b$ in Section~\ref{sec:high}, where $L\ge467$ and $b>a$. Sections~\ref{sec:low} and~\ref{sec:rows} use neither Proposition~\ref{prop:mass} nor Lemma~\ref{lem:hyp}. They use the recursion in the form of the next subsection, finite head polynomials, and the separate inequality (\ref{eq:speed}).
+
+\subsection{Deviations}\label{sec:dev}
+In the two bounded ranges we carry out the recursion directly on sifted masses, with the progression errors included. A \emph{source} is a finite nonnegative measure with an event $E_p$, the \emph{hit} at $p$, for each eligible prime $p$. An \emph{outer modulus} is a product $m=q_0m_0$. Here $m_0$ is a squarefree product of eligible primes, and $q_0$ is $1$ or a fixed prime or prime square coprime to $N$ and to all eligible primes. For $q_0>1$ the source has an event $E_{q_0}$ as well. For a finite set $P$ of eligible primes coprime to $m$, let $S(P,m)$ be the mass of the points that lie in $E_{q_0}$ and in all $E_p$ with $p\mid m_0$, and in no $E_p$ with $p\in P$. We call $(P,m)$ a \emph{state}. With a reference mass $M$ for the source, numbers $u\ge0$ and $l\in[0,1]$ \emph{bound the deviations} of the state if
+\[
+ (1-l)\frac{MV_P}{\varphi(m)}\le S(P,m)\le(1+u)\frac{MV_P}{\varphi(m)} .
+\]
+We may always take $l=1$. We also allow $u=\infty$.
+
+If $p$ is a new eligible prime, then $S(P\cup\{p\},m)=S(P,m)-S(P,mp)$. So if $(u_m,l_m)$ and $(u_{mp},l_{mp})$ bound the deviations of $(P,m)$ and $(P,mp)$, then the deviations of $(P\cup\{p\},m)$ are bounded by any $(u',l')$ with
+\begin{equation}\label{eq:dev}
+ u'\ge R_pu_m+(R_p-1)l_{mp},\qquad l'\ge\min\{1,\,R_pl_m+(R_p-1)u_{mp}\},
+\end{equation}
+where $R_p=(1-g_p)^{-1}$. Indeed, dividing by $MV_P/\varphi(m)$, the upper bound is $1+u_m-g_p(1-l_{mp})=(1-g_p)(1+R_pu_m+(R_p-1)l_{mp})$, because $g_pR_p=R_p-1$. The lower bound is similar, and $S\ge0$ gives the cap at $1$. For the form of these updates, cf.~\cite[\S1.2]{LSB}; for stopping by comparing a model gap with a progression fee, cf.~\cite[\S1.17.1]{LSB}. A prime $p\mid N$ is never eligible. We call it \emph{deleted}; its step changes neither $S$ nor $V_P$, so the old bounds stay valid. For an outer modulus with $\log m>L/2$ we use only $l=1$ and $u=\infty$.
+
+Unrolled, (\ref{eq:dev}) is the recursion of Section~\ref{sec:recursion} on integer moduli, with this stopping rule: \emph{keep the lower candidate only if its bound is still positive after its certified progression error has been charged; otherwise replace it by $0$.} The numerical bounds that make this choice are fixed before any integer is considered, and they are uniform in the allowed divisors of $N$.
+
+\subsection{The head}\label{sec:head}
+Let $\mathcal H$ be a finite set of odd primes, let $P\subset\mathcal H$ be a set of eligible primes, and let $Q=\sum_{e}\lambda_eI_e$ be a polynomial in the $I_p$, $p\in P$. For each $v\mid\prod_{p\in P}p$ put
+\begin{equation}\label{eq:Cv}
+ C_v=\sum_{v\mid e}\frac{\lambda_e}{\varphi(e)},\qquad
+ B_j(Q)=\frac1{V_P}\sum_v|C_v|\Big(\prod_{p\mid v}(p-2)\Big)(\log v)^j\quad(j=0,1,2).
+\end{equation}
+There are $\prod_{p\mid v}(p-2)$ primitive characters modulo $v$. Adding up the signed coefficients that share a primitive conductor, and only then taking absolute values, follows~\cite[pp.~6, 16--17]{LS} and~\cite[\S1.7, (14)]{LSB}.
+
+\begin{lemma}\label{lem:fold}
+Let $m$ be an odd outer modulus coprime to $N$ and to all primes in $P$. Suppose that for every pair of a character $\psi$ modulo $m$ and a primitive character $\eta$ modulo $v$, with $v\mid\prod_{p\in P}p$, there is a number $T(\psi\eta)$ such that, for every $e\mid\prod_{p\in P}p$,
+\begin{equation}\label{eq:fourier}
+ S(\emptyset,me)=\frac1{\varphi(me)}\sum_{v\mid e}\ \sideset{}{^*}\sum_{\eta\bmod v}\ \sum_{\psi\bmod m}\overline{(\psi\eta)}(N)\,T(\psi\eta).
+\end{equation}
+Let $\delta(\psi\eta)=1$ if $v=1$ and $\psi$ is principal, and $0$ otherwise. If $Q\ge\prod_{p\in P}(1-I_p)$ for all Boolean values of the $I_p$, then
+\begin{equation}\label{eq:headu}
+ u=\frac{\E Q}{V_P}-1+\frac1{MV_P}\sum_v|C_v|\sideset{}{^*}\sum_{\eta\bmod v}\sum_{\psi\bmod m}|T(\psi\eta)-\delta(\psi\eta)M|
+\end{equation}
+bounds the upward deviation of the state $(P,m)$. If instead $Q\le\prod_{p\in P}(1-I_p)$, then the same expression with $1-\E Q/V_P$ in place of $\E Q/V_P-1$ bounds its downward deviation; a value above $1$ may be replaced by $1$. In particular, if $w_0,w_1,w_2\ge0$ and $M^{-1}\sum_{\psi}|T(\psi\eta)-\delta(\psi\eta)M|\le w_0+w_1\log v+w_2\log^2v$ for every $v$ and $\eta$, then the progression term is at most $w_0B_0(Q)+w_1B_1(Q)+w_2B_2(Q)$.
+\end{lemma}
+
+\begin{proof}
+Integrating $Q$ over the event that all primes of $m$ are hit gives $\sum_e\lambda_eS(\emptyset,me)$. This is at least $S(P,m)$ in the first case and at most $S(P,m)$ in the second. Insert (\ref{eq:fourier}) and collect the terms with the same $\psi$ and $\eta$. The coefficient is $C_v/\varphi(m)$ times a factor of absolute value at most $1$. Replacing $T$ by $\delta M$ leaves the main term $MC_1/\varphi(m)=M\,\E Q/\varphi(m)$. Divide by $MV_P/\varphi(m)$.
+\end{proof}
+
+For an exact head, $B_0$ and $B_1$ are in~\cite[p.~6]{LS}. For heads with a second-order tail, their conductor moments and the removal of primes, cf.~\cite[pp.~6, 9, 16--17]{LS}; see (B4).
+
+\begin{lemma}\label{lem:moments}
+Put $\beta_p=1-2g_p$ and $\mu_p=(1-g_p)\log p$.
+\begin{enumerate}
+\item[(i)] If $Q=\prod_{p\in P}(1-I_p)$, $|P|=h$, $\ell=\sum_{p\in P}\log p$ and $\sigma^2=\sum_{p\in P}\log^2p$, then $\E Q=V_P$ and
+\[
+ B_0(Q)=2^h,\qquad B_1(Q)=2^h\ell/2,\qquad B_2(Q)=2^h(\ell^2+\sigma^2)/4 .
+\]
+\item[(ii)] Let $\sum_{p\in P}g_p<1$, let $0\le k\le|P|$, and let $Q=\sum_{|e|\le k}(-1)^{|e|}I_e$ be the inclusion--exclusion sum truncated at degree $k$. Here $|e|$ is the number of prime factors of $e$. Then $Q$ is an upper bound for $\prod_{p\in P}(1-I_p)$ if $k$ is even, and a lower bound if $k$ is odd. If $k=|P|$, then $Q$ is exact and is a bound on both sides. We have $0\le C_1\le1$, and $V_PB_0(Q)$, $V_PB_1(Q)$ and $V_PB_2(Q)$ are equal to
+\[
+ \sum_{|e|\le k}\prod_{p\mid e}\beta_p,\qquad
+ \sum_{|e|\le k}\ \sum_{p\mid e}\mu_p\!\prod_{r\mid e,\,r\ne p}\!\beta_r,\qquad
+ \sum_{|e|\le k}\Big(\sum_{p\mid e}\mu_p\log p\!\prod_{r\mid e,\,r\ne p}\!\beta_r+\sum_{\substack{p,p'\mid e\\p\ne p'}}\mu_p\mu_{p'}\!\prod_{r\mid e,\,r\ne p,p'}\!\beta_r\Big).
+\]
+\item[(iii)] Let $P=P_1\sqcup P_2$, where $Q_1$ is the exact polynomial of $P_1$ with $h,\ell,\sigma^2$ as in (i), and $Q_2$ is as in (ii) on $P_2$. Then $Q=Q_1Q_2$ bounds $\prod_{p\in P}(1-I_p)$ on each side on which $Q_2$ bounds $\prod_{p\in P_2}(1-I_p)$. It satisfies $\E Q/V_P=\E Q_2/V_{P_2}$ and $|C_1|/V_P\le1/V_{P_2}$, and
+\[
+ B_0=2^hB_0',\qquad B_1=2^h\Big(\frac\ell2B_0'+B_1'\Big),\qquad B_2=2^h\Big(\frac{\ell^2+\sigma^2}4B_0'+\ell B_1'+B_2'\Big),
+\]
+where $B_j'=B_j(Q_2)$.
+\item[(iv)] Fix $k$. In (iii), removing primes from $P_1$ or $P_2$ does not increase $B_0$, $B_1$, $B_2$, $1/V_{P_2}$ or $|\E Q_2/V_{P_2}-1|$. If $P_2$ is left with at most $k$ primes, $Q_2$ is exact and these bounds still hold.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Here $C_v=\pm\prod_{p\mid v}g_p\prod_{p\in P,\,p\nmid v}(1-g_p)$. Since $g_p(p-2)=1-g_p$, we get $|C_v|\prod_{p\mid v}(p-2)=V_P$ for each of the $2^h$ divisors $v$. So $B_j$ is $2^h$ times the $j$-th moment of $\log v$ for a uniformly random $v$. Its mean is $\ell/2$ and its variance is $\sigma^2/4$.
+
+(ii) The bounds are the Bonferroni inequalities. Let $e_j^{(v)}$ be the elementary symmetric sums of the $g_p$ with $p\in P$ and $p\nmid v$. For $|v|\le k$,
+\[
+ C_v=(-1)^{|v|}\Big(\prod_{p\mid v}g_p\Big)\sum_{j\le k-|v|}(-1)^je_j^{(v)},
+\]
+and $C_v=0$ for $|v|>k$. Since $e_{j+1}^{(v)}\le e_1^{(v)}e_j^{(v)}\le e_j^{(v)}$ and $e_1^{(v)}<1$, the alternating sum lies in $[0,1]$. Hence $(-1)^{|v|}C_v=|C_v|$, and $0\le C_1\le1$. Interchange the sums over $v$ and $e$. For fixed $e$, the total over $v\mid e$ is
+\[
+ \prod_{p\mid e}g_p\sum_{v\mid e}(-1)^{|e|-|v|}\prod_{p\mid v}(p-2)=\prod_{p\mid e}\frac{p-3}{p-1}=\prod_{p\mid e}\beta_p .
+\]
+Expand $(\sum_{p\mid v}\log p)^j$ for $j=1,2$. A marked prime must divide $v$. Its local factor is then $g_p(p-2)=1-g_p$ instead of $\beta_p$, times $\log p$ for one mark. Two marks at the same prime give $(1-g_p)\log^2p=\mu_p\log p$, and two marks at different primes give ordered pairs.
+
+(iii) The coefficients of a product on disjoint sets of primes are products. So $C_v=C^{(1)}_{v_1}C^{(2)}_{v_2}$ for $v=v_1v_2$, and $\log v=\log v_1+\log v_2$. Expanding the moments gives the formulas. Also $C_1=V_{P_1}C_1^{(2)}$ with $0\le C_1^{(2)}\le1$. Multiplication by $Q_1\in\{0,1\}$ preserves the inequality for $Q_2$.
+
+(iv) The sums in (ii) have nonnegative terms, and removing a prime only removes terms. Moreover, $1/V_{P_2}$ decreases when a prime is removed, and $2^h,\ell,\sigma^2$ do not increase. For the model gap, let $\Pi(n)=\sum_{j\le k}(-1)^j\binom nj$ be the value of $Q_2$ when $n$ primes are hit, and let $K$ be the random number of hits. Adding a prime of density $g$ replaces $\E\Pi(K)/V$ by
+\[
+ \frac{(1-g)\E\Pi(K)+g\,\E\Pi(K+1)}{(1-g)V}=\frac{\E\Pi(K)}V+\frac{g\,\E\Pi(K+1)}{(1-g)V}.
+\]
+For $n\ge0$ we have $\Pi(n+1)=(-1)^k\binom nk$. So this change has the sign $(-1)^k$: the ratio increases for an upper polynomial and decreases for a lower one. It starts at $1$ when there are at most $k$ primes, because $Q_2$ is then exact. Hence the gap does not increase when primes are removed. An exact $Q_2$ is also covered by the formulas in (ii), applied with the same $k$: if at most $k$ primes are left, the sums run over all $e$, and they give $V_{P_2}B_0'=\prod(1+\beta_p)=2^{|P_2|}V_{P_2}$ and the moments of (i).
+\end{proof}
+
+\begin{remark}
+The scripts use a truncated sum only if it is also a raw-cap polynomial of Section~\ref{sec:recursion}. Let $D$ be the product of the $k$ largest primes of the tail, with $D=1$ for $k=0$. If the tail has more than $k$ primes, the scripts require $D$ to be smaller than the product of its $k+1$ smallest primes. Then exactly the subsets of at most $k$ primes have product at most $D$, also after deletions. If the tail has $k$ primes, the sum is exact and no condition is needed. Induction over the last prime shows that the recursion at cap $D$ gives the truncated sum. The needed lower polynomials are kept because their masses are at least $1-\sum g_p>0$. This identification is not needed in the proof. As a consistency check, the scripts compare both sides, and the three moments, with exact enumeration in $384$ cases. In this check $\log p$ is replaced by the integer $p$, which is allowed because the identities are algebraic in the marks.
+\end{remark}
+
+For $3,5,7,11,13$ we also use the raw-cap polynomials of Section~\ref{sec:recursion} at each cap that is a product of a subset of these primes. The scripts compute $\E Q/V_P$ and $B_0(Q)$ in exact rationals for every eligible subset. They check both pointwise signs on every divisibility pattern, take the maxima over all deletions, and round $B_0$ up to an integer. For these polynomials we use $\log v\le\log15015$ in place of the higher moments.
+
+\subsection{Slabs}\label{sec:slabs}
+After the head, the primes are handled in groups. Define the scaled coordinate before a prime $p$ by $s=u_0/(LW(p))$, with $u_0=0.74130$; the product $W(p)$ runs over all odd primes below $p$. At $p$ the coordinate changes from $s$ to $R_ps$, even if $p$ is deleted. For $p>43$ the scripts check
+\begin{equation}\label{eq:speed}
+ 0.9982\log p\le u_0/W(p).
+\end{equation}
+Below $10^6$ they check it prime by prime. Above $10^6$ they use Lemma~\ref{lem:LN}, with $C_*>0.74130753$ and a ratio $>0.99834146$. Hence the child state $mp$ has $\log(mp)/L\le\log m/L+s/0.9982$.
+
+We index budgets by $\log m/L\le i/G$ with $0\le i\le G/2$, where $G$ is an even integer. We cut the $s$-axis into slabs whose endpoints have ratio at most $r=1+1/J$, where $J\ge1$ is an integer. On a slab with right end $s_1$, put $j=\lceil Gs_1/0.9982\rceil$ and update the arrays $U_i$ and $A_i$, which bound $u$ and $l$, by
+\begin{equation}\label{eq:slab}
+ U_{i}\leftarrow rU_{i}+(r-1)A_{i+j},\qquad A_{i}\leftarrow\min(1,rA_{i}+(r-1)U_{i+j}).
+\end{equation}
+We start with the largest index and move down, so the entries $A_{i+j},U_{i+j}$ on the right are already updated. Every increment is rounded up to an integer multiple of a fixed binary unit. Lemma~\ref{lem:slab} and Corollary~\ref{cor:box} in Appendix~\ref{app:slab} prove that such a sweep bounds the deviations (\ref{eq:dev}) at the end of the sieve. They cover primes whose jump crosses several slabs, clipped lower updates, deleted primes, and the dependence of the start of the sweep on $L$.
+
+\subsection{Completed residues}\label{sec:complete}
+The switched sources consist of atoms at integers $n=qrs$ that may have a common factor with the sieve modulus. The following averaging makes all residues units.
+
+\begin{lemma}\label{lem:complete}
+Let $\mathcal P$ be a finite set of odd primes not dividing $N$. Let $\mu=\sum_nw_n\delta_n$ be a finite sum of nonnegative atoms at positive integers, with total mass $T\le M$. For each $n$ and each $p\in\mathcal P$, use the residue $n\bmod p$ if $p\nmid n$. If $p\mid n$, use the uniform distribution on the $p-1$ units modulo $p$, independently of the other coordinates. Finally, add mass $M-T$ uniformly on all unit vectors. This gives a measure $\widetilde\mu$ of total mass $M$ on $\prod_{p\in\mathcal P}(\mathbb Z/p\mathbb Z)^\times$, with hits $E_p=\{\text{the residue at }p\text{ is }N\}$.
+\begin{enumerate}
+\item[(i)] For every primitive nonprincipal character $\chi$ whose conductor is a product of primes in $\mathcal P$, the Fourier coefficient $\int\chi\,d\widetilde\mu$ is equal to $\sum_nw_n\chi(n)$. So (\ref{eq:fourier}) holds with $T(\omega)=\sum_nw_n\omega^*(n)$ for nonprincipal $\omega$ and $T(\omega)=M$ for principal $\omega$.
+\item[(ii)] Let $S$ be the mass in $\mu$ of the $n$ with $p\nmid N-n$ for all $p\in\mathcal P$. Suppose that $\prod_{p\mid n,\,p\in\mathcal P}(1-g_p)\ge\theta>0$ whenever $w_n>0$. Then the mass in $\widetilde\mu$ of the points with no hit is at least $\theta S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) At a prime $p$ dividing the conductor, the local average is $\chi_p(n)$ if $p\nmid n$. If $p\mid n$ it is $0$, as is $\chi_p(n)$. At the other primes the local factor is $1$. The uniform mass contributes nothing, because $\chi$ is nonprincipal. Orthogonality on the group of units then gives (\ref{eq:fourier}).
+
+(ii) Let $n$ be counted in $S$. At each $p\nmid n$ its residue is not $N$. At each $p\mid n$ the uniform residue is not $N$ with probability $1-g_p$.
+\end{proof}
+
+The scripts also evaluate this identity on exact finite examples, as a consistency check.
+
+\section{The weighted count and the transfer lemma}\label{sec:count}
+
+All three ranges use the following form of Chen's weight, which is due to Halberstam~\cite{Halberstam}.
+
+\begin{lemma}\label{lem:chen}
+Let $0<z\le y$ and $zy^3\ge N$. Let $1<m<N$ be squarefree with at least three prime factors, all of them at least $z$. Mark each prime factor of $m$ as medium or large so that every large prime factor is at least $y$, and let $k$ be the number of medium ones. Then $1-\frac12k\le0$, unless $m$ has exactly three prime factors and $k\le1$. If also $y^3\ge N$, then $k=0$ cannot occur.
+\end{lemma}
+
+\begin{proof}
+Let $1-\frac12k>0$, so $k\le1$. If $m$ had at least four prime factors, then at least three of them would be large. We would get $m\ge zy^3\ge N$ if $k=1$, and $m\ge y^4\ge zy^3\ge N$ if $k=0$. So $m$ has exactly three prime factors. If $k=0$ and $y^3\ge N$, then $m\ge y^3\ge N$, a contradiction.
+\end{proof}
+
+Let $\lambda(v)\ge0$ be a mass on primes and prime powers $v<N$ with $(v,N)=1$. Put $m=N-v$. The \emph{ordinary sum} is the mass of those $m$ that have no prime factor below $z$ (in Section~\ref{sec:rows}, no odd prime factor up to $z$), weighted by $1-\frac12k$. Here $k$ is the number of medium prime factors of $m$, as chosen in each range. By Lemma~\ref{lem:chen}, the squarefree $m$ with positive weight that are neither $1$, nor prime, nor a product of two primes have the form $qrs$ with at most one medium factor. Their weight is $\frac12$ if one factor $q$ is medium, and $1$ if no factor is medium. We subtract an ordered triple sum that pays for these weights, and we bound it from above by \emph{switching}. If the prime $v=N-qrs$ exceeds the sieving limit, it has no prime factor up to that limit, so an upper sieve for $N-qrs$ applies. We charge separately the nonsquarefree $m$, small $v$, $m=1$ and proper prime powers $v$. If the final sum is positive, some prime $v$ remains for which $m$ is prime or a product of two distinct primes.
+
+For the sources of this weight, of the charges and of the ordered pairs, see (B1) and cf.~\cite[(2.1), (3.1)]{LS} and~\cite[\S\S1.3--1.4]{LSB}.
+
+We replace sums over primes by integrals with the following lemma. Its proof is the layer-cake formula~\cite[\S1.13]{LiebLoss}. Li and Shen also replace two prime measures one after the other~\cite[pp.~10--11]{LS}.
+
+\begin{lemma}\label{lem:cake}
+Let $\nu$ and $\nu_0$ be nonnegative measures on an interval $I\subset\mathbb R$, and suppose that $\nu(I')\le\nu_0(I')+\delta$ for every interval $I'\subset I$ with $\nu_0(I')<\infty$. Let $\Phi:I\to[0,B]$ be measurable and suppose that for every $t>0$ the set $\{\Phi>t\}$ is an interval or empty. Then $\int\Phi\,d\nu\le\int\Phi\,d\nu_0+B\delta$.
+\end{lemma}
+
+\begin{proof}
+If the right side is infinite, there is nothing to prove. Otherwise $\nu_0(\Phi>t)<\infty$ for every $t>0$, and $\int\Phi\,d\nu=\int_0^B\nu(\Phi>t)\,dt\le\int_0^B(\nu_0(\Phi>t)+\delta)\,dt$.
+\end{proof}
+
+In our applications $\nu$ has mass $1/p$ at the exponent $\log p/L$, and $\nu_0$ is $du/u$. Under RH, Lemma~\ref{lem:LN} allows $\delta=2e(\theta L)$ on exponents $u\ge\theta$ when $e^{\theta L}>24.4$.
+
+\section{The half-line \texorpdfstring{$\log N\ge 468.438103$}{log N >= 468.438103}}\label{sec:high}
+
+\subsection{Parameters and weights}
+All decimals are exact:
+\[
+ a=0.092096,\ b=0.307217,\ c=1-2b,\ (t_1,t_2,t_3)=(0.481080,0.479382,0.460291),\ \ell=0.001582.
+\]
+Put $z=N^a$, $y=N^b$ and $H_i=\exp((t_iL-\beta)/k)$. The prime $v$ gets mass $\Lambda(v)w(v)/L\in[0,1]$ with
+\[
+ w(v)=(1-v/N)_+-(1-v/\sqrt N)_+,\qquad X_A=\frac{N-\sqrt N}{2L},\qquad \Theta=\frac{U_NN}{2L^2}.
+\]
+Primes in $[z,y)$ are medium, and larger primes are large. Since $a+3b>1$, Lemma~\ref{lem:chen} applies. In the triple sum the first prime $q$ gets coefficient $\rho=1$ on $[z,y)$ and $2/3$ on $[y,N^c]$. We subtract one quarter of the ordered triple sieve on $N-qrs$ at $y$, with weight $qrs/N$ and $r,s\ge y$. This pays the excess in Lemma~\ref{lem:chen}. A triple with one medium factor occurs in two orders and gets $2\cdot\frac14=\frac12$. A triple with no medium factor occurs in six orders and gets $6\cdot\frac14\cdot\frac23=1$. In the second case each factor is less than $N/y^2=N^c$, so it can be the first prime. The switched weight majorizes $(\log v/L)w(v)\le1-v/N=qrs/N$. The ordinary sum uses the lower polynomial of Section~\ref{sec:weights} at cap $H_1$, and for each medium prime $q$ the upper polynomial at cap $H_2/q$.
+
+\subsection{Ordinary main term}
+Put $G=e^\gamma$ and $t=t_2+(1-k)a$, and define
+\[
+ I_j(s)=\int_0^{s-4}\frac{\log(1+x)}{2+x}\Big(\log\frac{s-1}{3+x}+j\log(s-3-x)\Big)\,dx.
+\]
+Lemma~\ref{lem:hyp} verifies the hypothesis (\ref{eq:hyp}) at $x=z$ and $x=y$. The scaled budgets are $T=t_1L$ for the lower sieve, $T=t_2L-k\log q\ge(t-b)L>aL$ for the medium sieves, and $T=t_3L>bL$ for the switched sieve, so the condition $T\ge\log x$ holds in both upper applications. Proposition~\ref{prop:mass} and~(\ref{eq:V}) give an ordinary main term of at least $(1-e^{-L/2})O$ in units of $\Theta$, where
+\begin{equation}\label{eq:O}
+ O=(1-\epsilon)\Big[\frac{2G}{t_1}\{\log(t_1/a-1)+I_0(t_1/a)\}-\frac G{(1-\epsilon)t}\Big\{\log\frac{(t/a-1)b}{t-b}+I_1(t/a)+\frac{2\epsilon t}{t-b}\Big\}\Big].
+\end{equation}
+The two normalized factors are $f(t_1/a)/a$ and $(2a)^{-1}\sum_qF((t-u)/a)/(q-1)$ with $u=\log q/L$, and $t_2-ku\ge t-u$. Integrating the delay equations gives~(\ref{eq:O}); the formulas with $I_0$ and $I_1$ follow~\cite[p.~23]{LS}. Here $4<t_1/a,\,t/a<6$ and $1<(t-b)/a<3$. The script finds $O>3.0115623596$. A separate quadrature of the original delay functions agrees with~(\ref{eq:O}) to $10^{-44}$.
+
+\subsection{Ordinary progression error}
+For odd squarefree $d\le H_i$ coprime to $N$, Lemma~\ref{lem:smooth}(a), with characters extended to modulus $d$ and the $v$ with $(v,N)>1$ removed, shows that the mass in $v\equiv N\bmod d$ differs from $X_A/\varphi(d)$ by at most $\sqrt N\,Q_i(L)$, where
+\[
+ Q_i(L)=\Big(\frac{t_i}{k\sqrt3}+\frac8L\Big)(1+e^{-L/4})+(4L+10)e^{-L/2}.
+\]
+Since $\log d\le L/2$ and $d$ is odd, at most $\frac32L/\log2$ primes divide $dN$. For each of them, the powers of that prime have $\Lambda w$-mass at most $L$. After division by $L$, the discarded terms, the term $L/2$ and the last term of Lemma~\ref{lem:smooth}(a) contribute at most $4L+10$.
+
+Let $\Psi(X)$ be the number of odd squarefree $m\le X$ whose prime factors are all less than $z$. Put $T_0=467a$, so that $\log z=aL\ge T_0$. We define numbers $D_j$, with $D_j=1$ for $j\le0$, such that $\Psi(X)\le D_jX$ whenever $\log z\ge T_0$ and $X\ge z^{j/512}$. For $j\le0$ this holds because $\Psi(X)\le X$. For $j\ge1$ put $s=j/512$. Let $D_j$ be the minimum, rounded upward, of $D_{j-1}$, the five numbers
+\[
+ \tfrac12\prod_{i\le h}(1-p_i^{-2})+2^{h-1}e^{-sT_0}\qquad(h=0,2,4,6,10),
+\]
+where $p_1,p_2,\dots$ are the odd primes, and
+\begin{equation}\label{eq:Dj}
+ \frac1s\Big\{\frac1{512}\sum_{i=1}^{512}D_{j-i}+\frac{0.37\,D_{j-512}+D_{j-\lceil3072/T_0\rceil}+e^{-6}}{T_0}\Big\}.
+\end{equation}
+If the minimum exceeds $D_{j-1}$ after rounding, we keep $D_{j-1}$. So the numbers $D_j$ do not increase with $j$. We now prove the stated property by induction on $j$, for all $z$ with $\log z\ge T_0$ at once. Let $X\ge z^{j/512}$.
+
+The bound with $D_{j-1}$ holds by induction. The five numbers are bounds by inclusion--exclusion over the squares $p_i^2$, $i\le h$. The number of odd integers up to $x\ge0$ differs from $x/2$ by at most $\frac12$, so $\Psi(X)\le\frac X2\prod_{i\le h}(1-p_i^{-2})+2^{h-1}$, and $1/X\le e^{-sT_0}$.
+
+For (\ref{eq:Dj}), sum $\log X=\log m+\log(X/m)$ over the $m$ counted by $\Psi(X)$. If a prime $p$ divides such an $m$, then $m/p$ is counted by $\Psi(X/p)$. This gives
+\[
+ \Psi(X)\log X\le\sum_{3\le p<z}(\log p)\,\Psi(X/p)+\int_1^X\Psi(u)\frac{du}u .
+\]
+Split the integral at $Xe^{-6}$, or use only the upper part if $Xe^{-6}<1$. Since $\log z\ge T_0$, we have $u\ge z^{s-6/T_0}$ for $u\ge Xe^{-6}$, and $512\cdot6=3072$. So $\Psi(u)\le D_{j-\lceil3072/T_0\rceil}\,u$ on the upper part, and $\Psi(u)\le u$ on the lower part. The integral is at most $X(D_{j-\lceil3072/T_0\rceil}+e^{-6})$.
+
+In the sum over $p$, let $p=z^\theta$ with $(i-1)/512<\theta\le i/512$ and $1\le i\le512$. Then $X/p\ge z^{(j-i)/512}$, so $\Psi(X/p)\le D_{j-i}X/p$. The function $\theta\mapsto D_{j-i}$ is a nondecreasing step function on $(0,1]$ with maximum $D_{j-512}$. Each of its superlevel sets is empty or of the form $((i-1)/512,1]$. Its primes lie in an interval $[w,z)$, $1\le w\le z$, whose logarithmic length $\log(z/w)$ is $\log z$ times the length of the superlevel set. For $1\le w\le z$ we have
+\begin{equation}\label{eq:037}
+ \sum_{w\le p<z}\frac{\log p}p\le\log\frac zw+0.37 .
+\end{equation}
+For $w\ge44$ this follows from~\cite[(4)]{LN} (Lemma~\ref{lem:LN}), used for sums over $p<z$ and $p<w$. Its error is at most $0.001$ at $z$ and at most $0.26$ at $w$, since $3t^2e^{-t/2}/(8\pi)$ decreases for $t\ge4$, is less than $0.001$ at $t=T_0$, and is at most $0.26$ for all $t\ge0$. For $w<44$ use this bound from $44$ on, and add the finite bound $\sum_{w\le p<44}(\log p)/p\le\log(44/w)+0.108$, which the script checks at the primes. Indeed $0.26+0.001+0.108<0.37$. Integrate (\ref{eq:037}) over the levels, as in the proof of Lemma~\ref{lem:cake}, but only for these intervals $[w,z)$. This bounds the sum over $p$ by
+\[
+ X\Big\{\frac{\log z}{512}\sum_{i=1}^{512}D_{j-i}+0.37\,D_{j-512}\Big\}.
+\]
+Divide by $X\log X$, and use $\log X\ge s\log z\ge sT_0$. This proves the bound with (\ref{eq:Dj}). The script \texttt{p8\_density.py} computes this table. It is a Chebyshev--Hildebrand-type recursion; for the summation of $\log X$, cf.~\cite{Hildebrand}.
+
+Put $\overline D(s)=D_{\max(0,\lfloor512s\rfloor)}$ for real $s$, and $\tau_i=(t_i-\beta/467)/k$. Then $\log H_i=(t_iL-\beta)/k\ge\tau_iL$ for $L\ge467$, and $\Psi(X)\le\overline D(s)X$ whenever $X\ge z^s$. Let
+\[
+ d_1=\overline D(\tau_1/a),\qquad d_2=\sum_{i=0}^{511}\Big(\log\frac{v_{i+1}}{v_i}+2\epsilon\Big)\overline D\Big(\frac{\tau_2-v_{i+1}}a\Big),\qquad v_i=a+\frac{(b-a)i}{512}.
+\]
+The lower sieve uses at most $\Psi(H_1)\le d_1H_1$ moduli. Let $q=N^u$ be a medium prime with $v_i\le u\le v_{i+1}$. Its sieve uses moduli $qd'$ with $d'\le H_2/q$, and $H_2/q\ge N^{\tau_2-v_{i+1}}=z^{(\tau_2-v_{i+1})/a}$. So it uses at most $\overline D((\tau_2-v_{i+1})/a)H_2/q$ moduli. Lemma~\ref{lem:LN} bounds $\sum1/q$ over the primes $q$ with exponent in $[v_i,v_{i+1}]$ by $\log(v_{i+1}/v_i)+2e(aL)\le\log(v_{i+1}/v_i)+2\epsilon$. Hence the medium sieves together use at most $d_2H_2$ moduli. 
+The script finds $d_1<0.000121077$ and $d_2<0.03670131$. Then
+\[
+ E_A=\frac{2L^2}{u_0}\{Q_1d_1h_1+\tfrac12Q_2d_2h_2\},\qquad h_i=H_i/\sqrt N.
+\]
+
+\subsection{Principal switched term}
+Partition $zy\le n=qr<N/y$ into blocks $[V,e^\ell V)$, at most $B_L=1+(1-a-2b)L/\ell$ of them, and pair each block with primes $y\le s\le N/V$ (for blocks in $q$, cf.~\cite[\S3.2, p.~22]{LS}). Apply the upper polynomial at cap $H_3$ and cutoff $y$; its model factor is at most $U_N(1+\epsilon)2G/(t_3L)$. Put
+\[
+ g(x)=\frac{\log((x-b)/b)}x,\qquad H(t)=2\int_a^{\min(c,t-2b)}\frac{\rho(u)}u\,g(t-u)\,du,
+\]
+and $H(t)=0$ for $t\le a+2b$. This is the density of $u+v+w$ for the measures $\rho(u)\,du/u$ on $[a,c]$ and $dv/v$, $dw/w$ on $[b,\infty)$, because $\int_b^{x-b}dv/(v(x-v))=2g(x)$. Replacing the prime measures by $du/u$ costs at most $2Ne^{2\ell}\{e(aL)m_r^2+2e(bL)m_rm_q\}$ with $m_r=\log(1/b)+2\epsilon$ and $m_q=\log(c/a)+2\epsilon$, by Lemmas~\ref{lem:LN} and~\ref{lem:cake}. In each coordinate the remaining weight increases up to its cutoff, so its superlevel sets are intervals, and it is at most $Ne^{2\ell}$. For the $u$ coordinate, write $\rho=\tfrac23+\tfrac13\ind_{u<b}$ and treat the two parts separately.
+
+It remains to bound $N^{-1}\int_{-\infty}^De^{2Lt}H(t)\,dt$ with $D=1+\ell/L$. Put $D_*=1+\ell/467\ge D$ and $C_2=1/(ab^2)$. The tangent line of $H$ at $1$ does not majorize $H$ on its whole support: at $t_0=a+2b=0.70653$ we have $H(t_0)=0$, but $H(1)+(t_0-1)H'(1)=-0.0499487\ldots$. The upper limit $\min(c,t-2b)$ moves for $t<1$, and its contribution to $H''$ is positive. We therefore use the tangent line only on $[1,D]$, and a one-sided bound for $H''$ elsewhere.
+
+\begin{lemma}\label{lem:H}
+The function $H$ is continuously differentiable on $(-\infty,D_*]$ and vanishes on $(-\infty,a+2b]$. There
+\[
+ H'(t)=2\int_a^{\min(c,t-2b)}\frac{\rho(u)}u\,g'(t-u)\,du
+\]
+when $t>a+2b$. Its derivative $H'$ is Lipschitz, $H''\le C_2$ almost everywhere on $(-\infty,D_*]$, and $H''\le0$ on $(1,D_*)$. For every $L\ge467$,
+\begin{equation}\label{eq:H}
+ 2L\int_{-\infty}^De^{-2L(D-t)}H(t)\,dt\le H(1)+\frac1L\Big(\ell H'(1)-\tfrac12H'(D_*)\Big)+\frac{C_2}{4L^2}\le H(1)+\frac SL,
+\end{equation}
+where $S=\ell H'(1)-\tfrac12H'(D_*)+C_2/(4\cdot467)$.
+\end{lemma}
+
+\begin{proof}
+\emph{The function $g$.} Put $\lambda=\log((x-b)/b)$. For $2b\le x\le D_*-a$ we have $0\le\lambda<1$ (checked in the script), and
+\[
+ g'(x)=\frac1{x(x-b)}-\frac\lambda{x^2}>0,\qquad
+ g''(x)=-\frac1{x(x-b)^2}-\frac2{x^2(x-b)}+\frac{2\lambda}{x^3}<0.
+\]
+Indeed $1/(x(x-b))>1/x^2>\lambda/x^2$ and $2/(x^2(x-b))>2/x^3>2\lambda/x^3$. At the left end, $g(2b)=0$ and $g'(2b)=1/(2b^2)$.
+
+\emph{Differentiation through all changes of limits.} Let $\tilde g=g\,\ind_{x>2b}$ and $\kappa(u)=\rho(u)u^{-1}\ind_{[a,c]}(u)$. Then $H(t)=2\int\kappa(u)\tilde g(t-u)\,du$ for every $t\le D_*$. This includes the zero extension below $a+2b$. Only arguments $t-u\le D_*-a$ occur. Since $g(2b)=0$, the function $\tilde g$ is Lipschitz there, with derivative
+\[
+ \tilde g'(x)=\ind_{x>2b}\Big(g'(2b)+\int_{2b}^xg''(v)\,dv\Big)
+\]
+almost everywhere. Hence $H'(t)=2\int\kappa(u)\tilde g'(t-u)\,du$, which is the stated formula. It is continuous because $\kappa$ is integrable and $\tilde g'$ is bounded with a single jump. Substituting the formula for $\tilde g'$ and using Fubini's theorem, we get
+\begin{equation}\label{eq:H2}
+ H'(t)=\int_{-\infty}^tH''(\tau)\,d\tau,\qquad
+ H''(\tau)=2g'(2b)\kappa(\tau-2b)+2\int_{\tau-u>2b}\kappa(u)g''(\tau-u)\,du .
+\end{equation}
+This density is bounded, so $H'$ is Lipschitz and has no jump. The limits or the integrand change at exactly three points, and $a+2b<3b<1$. At $t=a+2b$ the interval of integration opens. At $t=3b$ its moving end crosses the jump of $\rho$ at $u=b$. At $t=1$ its moving end reaches $c=1-2b$. At each of these points the boundary term of $H'$ contains the factor $g(2b)=0$. So only $H''$ jumps there, never $H'$.
+
+\emph{The bound for $H''$.} The second term of $H''$ in (\ref{eq:H2}) is at most $0$. The first is $0$ unless $a\le\tau-2b\le c$. In that case it equals $\rho(\tau-2b)/((\tau-2b)b^2)\le1/(ab^2)=C_2$, since $\rho\le1$. For $\tau>1$ we have $\tau-2b>c$, so the first term vanishes and $H''\le0$.
+
+\emph{The integral.} Let $t\le D$. Since $H''\le0$ on $[D,D_*]\subset[1,D_*]$, we have $H'(D)\ge H'(D_*)$. Together with $H''\le C_2$ on $[t,D]$ this gives
+\begin{equation}\label{eq:H1}
+ H'(t)\ge H'(D_*)-C_2(D-t)\qquad(t\le D).
+\end{equation}
+This range includes the points below the support, where $H'=0$. Because $H$ is absolutely continuous and vanishes near $-\infty$, integration by parts has no lower boundary term:
+\[
+ 2L\int_{-\infty}^De^{-2L(D-t)}H(t)\,dt=H(D)-\int_{-\infty}^De^{-2L(D-t)}H'(t)\,dt.
+\]
+Insert (\ref{eq:H1}), $\int_0^\infty e^{-2Lv}\,dv=1/(2L)$ and $\int_0^\infty ve^{-2Lv}\,dv=1/(4L^2)$. The right side is at most $H(D)-H'(D_*)/(2L)+C_2/(4L^2)$. Concavity on $[1,D]$ gives $H(D)\le H(1)+(D-1)H'(1)=H(1)+\ell H'(1)/L$. This is the first inequality in (\ref{eq:H}). The second uses $1/L^2\le1/(467L)$.
+\end{proof}
+
+Since $e^{2LD}=N^2e^{2\ell}$, Lemma~\ref{lem:H} bounds the continuous triple mass by $\frac{Ne^{2\ell}}{2L}(H(1)+S/L)$. Add the cost of replacing the prime measures. Multiply by the sieve factor $U_N(1+\epsilon)2G/(t_3L)$ and by the quarter, and divide by $\Theta$. Since $Le(aL)$ and $Le(bL)$ decrease for $L\ge467$, this gives
+\[
+ E_P(L)=\frac{G(1+\epsilon)e^{2\ell}}{2t_3}\Big(M+\frac SL\Big),
+\]
+with $M=H(1)+4\cdot467[e(467a)m_r^2+2e(467b)m_rm_q]<1.5247971973$ and $S<-2.61283$. Both $H'(1)$ and $H'(D_*)$ have the fixed upper limit $c$. So the script's \texttt{boundary\_slope} at $1$ and at $1+\ell/467$ gives exactly these two derivatives, and its boundary coefficient is exactly the $S$ of Lemma~\ref{lem:H}. The negative boundary term $S$ is the signed first-order correction at the product boundary. As a consistency check at one value of $L$, a direct monotone Riemann-sum integration of the continuous convolution at $L=469$ encloses the scaled mass in $[1.51905002,1.51910045]$, below the analytic bound $1.51922000$.
+
+\subsection{Switched character error}
+The main steps of this subsection follow~\cite[\S3.2, pp.~22--23]{LS}, with a different pairing of the prime variables and different weights and norms; see (B5), and see also~\cite[Lemma~9 and its proof]{BS}.
+
+In one block put $b_n=\sum_{qr=n}\rho(q)\le4/3$, $A_n=\tfrac34b_nn/X$ and $B_s=s/Y$, where $X=e^\ell V$ and $Y=N/V$. We use Lemma~\ref{lem:S} to prove
+\[
+ \sum_nA_n^2\le\sum_nA_n\le\frac{\sigma\ell X}L,\qquad\sum_sB_s^2\le\frac{\nu Y}L,
+\]
+where
+\begin{equation}\label{eq:sigma}
+\begin{aligned}
+ \sigma&=\tfrac34\Big(\log\frac ba+\frac23\log\frac cb+2\epsilon\Big)\Big(\frac1{b-\ell/467}+\frac{467^2e^{-467b/2}}{4\pi\ell}+\frac{2\cdot467\,e^{-467b}}\ell\Big),\\
+ \nu&=\frac1{3b}+\frac{467^2e^{-467b/2}}{4\pi}+2\cdot467\,e^{-467b}.
+\end{aligned}
+\end{equation}
+The script finds $\sigma<3.31079495600$ and $\nu<1.08500940162$.
+
+For $A_n$, let $n=qr$, fix $q$, and put $R_q=X/q$. If $R_q<y$, there is no $r$. Otherwise $r$ lies in $[\max(y,e^{-\ell}R_q),R_q]$ and has weight $n/X=r/R_q\le1$. The length of this interval is at most $\ell R_q$, since $1-e^{-\ell}\le\ell$, and $\log t\ge bL-\ell$ on it. Apply Lemma~\ref{lem:S} at its right end, and at its left end as a limit from below. So it contains at most
+\[
+ \frac{\ell R_q}{bL-\ell}+\frac{\sqrt{R_q}\log R_q}{4\pi}+2
+\]
+primes; the last term allows for the endpoints. We have $R_q\ge y$. We also have $\log R_q\le L$, because $X<e^\ell N/y$ and $q\ge z$. So division by $\ell R_q/L$ gives at most
+\[
+ \frac1{b-\ell/L}+\frac{L^2e^{-bL/2}}{4\pi\ell}+\frac{2Le^{-bL}}\ell .
+\]
+These terms decrease for $L\ge467$, and at $L=467$ they give the second factor of $\sigma$. The sum of $A_n$ over the pairs with this $q$ is therefore at most $\frac34\rho(q)\frac{\ell X}{qL}$ times this factor. Now sum over $q$. Write $\rho=\frac23+\frac13\ind_{q<y}$ on $[z,N^c]$. Lemma~\ref{lem:LN} gives
+\[
+ \sum_q\frac{\rho(q)}q\le\frac23\log\frac ca+\frac13\log\frac ba+2e(aL)\le\log\frac ba+\frac23\log\frac cb+2\epsilon .
+\]
+This proves the bound for $\sum A_n$. Since $0\le A_n\le1$, we also have $\sum A_n^2\le\sum A_n$.
+
+For $B_s$, note that $Y=N/V>y$, because $V\le n<N/y$ for an $n$ in the block; hence also $\log Y\le L$. Use Lemma~\ref{lem:S} and partial summation over $y\le s\le Y$ with the increasing weight $(v/Y)^2\le1$. The error is at most twice the largest value of $\sqrt v\log v/(8\pi)$, and the term $2$ again allows for the endpoints. This gives
+\[
+ \sum_sB_s^2\le\int_y^Y\frac{v^2}{Y^2}\frac{dv}{\log v}+\frac{\sqrt Y\log Y}{4\pi}+2\le\frac Y{3bL}+\frac{\sqrt Y\log Y}{4\pi}+2\le\frac{\nu Y}L .
+\]
+The last step uses $Y\ge y$ and $\log Y\le L$, and that $L^2e^{-bL/2}$ and $Le^{-bL}$ decrease for $L\ge467$.
+
+Every argument of Lemma~\ref{lem:S} here is at least $y$ (if needed, as a limit from below), so it lies in the range $x\ge2657$.
+
+For each odd squarefree $d\le H_3$ we center at the coprime column totals divided by $\varphi(d)$. Replacing these totals by the full column totals costs at most $2XY\omega(d)/(z\varphi(d))$, because every prime that deletes an entry of a column is at least $z$. Since $\omega(d)\le\log d/\log3$ and $\log H_3<L/2$, Lemma~\ref{lem:BS5} bounds the sum over $d$ by $4XYL^2e^{-aL}$ (in fact by $0.501XYL^2e^{-aL}$; the script uses the larger constant).
+
+The remaining terms come from nonprincipal characters modulo $d$. Let $r>1$ be the conductor of such a character. Write $d=rm$ with $(r,m)=1$, and let $\chi$ be the primitive character modulo $r$ that induces it. Since $d$ is odd, $r\ge3$. The induced character vanishes at integers that have a common factor with $m$. So passing to $\chi$ leaves the restricted columns
+\[
+ A_n^{(m)}=A_n\ind_{(n,m)=1},\qquad B_s^{(m)}=B_s\ind_{(s,m)=1},
+\]
+and these must be kept. They are supported on the same entries with values in $[0,1]$, so they satisfy the same norm bounds. All the estimates below are for these columns at fixed $m$, and only then do we sum over $m$ with weight $\mu^2(m)/\varphi(m)$. We use $\sum_{m\le H_3}\mu^2(m)/\varphi(m)\le0.55L$ (Lemma~\ref{lem:BS5}) and $\sum_{m\text{ odd}}\mu^2(m)/(m\varphi(m))<1.32$.
+
+\emph{Large conductors.} Let $r>R_0=\eta Y^{1/j}$ with $\eta=1/4$, and put $R=\sqrt{\sigma\nu\ell}$. Write $P_r$ for the sum over primitive $\chi$ modulo $r$ of $|\sum_nA_n^{(m)}\chi(n)|\,|\sum_sB_s^{(m)}\chi(s)|$. By Cauchy--Schwarz and Lemma~\ref{lem:LS},
+\[
+ \sum_{r\le Q}\frac r{\varphi(r)}P_r\le\frac{R\sqrt{XY}}L(\sqrt X+Q)(\sqrt Y+Q).
+\]
+If $H_3/m<R_0$, the sum is empty. Otherwise partial summation against $1/r$ over $R_0<r\le H_3/m$ bounds $\sum P_r/\varphi(r)$ by
+\[
+ \frac{R\sqrt{XY}}L\Big\{\frac{2H_3}m+(\sqrt X+\sqrt Y)\Big(1+\log\frac{H_3}{mR_0}\Big)+\frac{\sqrt{XY}}{R_0}\Big\}.
+\]
+Divide by $XY\ge N$, use $X,Y\ge y$, and sum over $m$. This costs per block at most
+\[
+ \frac RL[2.64h_3+1.10L(1+L/2)e^{-bL/2}]+0.55R\eta^{-1}Y^{-1/j}.
+\]
+
+\emph{Small conductors.} For $3\le r\le R_0$ we bound the prime column pointwise and use $\sum_nA_n^{(m)}\le\sigma\ell X/L$. If $L\le640$ we take $j=4$. Then $R_0<e^{100}<y$, so the condition $3\le r\le e^{100}\le v$ of Lemma~\ref{lem:Lee} holds for all $y\le v\le Y$. Partial summation against the increasing weight $v/(Y\log v)$ gives at most $0.5\sqrt Y\log Y+1$ for the full column. Passing to $B_s^{(m)}$ deletes at most $L/\log2$ primes. Hence $|\sum_sB_s^{(m)}\chi(s)|\le\sqrt YL$. For every $L\ge467$ we may instead take $j=6$. Then $r^2\le Y^{1/3}\le N^{(1-a-b)/3}<y$. Apply Lemma~\ref{lem:BS3} with $X_2=y$ and $d=r$, at the arguments $v\in[y,Y]$ (or limits from below); here $y>e^{143}>4\cdot10^{18}$ and $q_G(y)<0.64$. When we sum over the reduced residue classes modulo $r$ with a nonprincipal character, the terms with $\li$ cancel. In each class, partial summation with the increasing weight $v/Y\le1$ bounds the error by $1.28\sqrt Y\log Y$, apart from endpoint terms of at most $2$. So the full column sum is at most $\varphi(r)(2+1.28\sqrt Y\log Y)\le2\varphi(r)\sqrt YL$. After the same deletion, $|\sum_sB_s^{(m)}\chi(s)|$ is at most $2\varphi(r)\sqrt YL$ plus $L/\log2$. The coefficient $2.001$ below includes this last term. Summing the geometric progression of the $Y$ gives
+\[
+ E_{S,j}=\frac{2L^2e^{2\ell}}{3u_0}\Big[B_LP_L+T_j\frac{e^{-bL/j}}{1-e^{-\ell/j}}\Big],
+\]
+with $P_L=\frac RL[2.64h_3+1.10L(1+L/2)e^{-bL/2}]+4L^2e^{-aL}$, $T_4=0.55(\sigma\ell L\eta+R/\eta)$ and $T_6=0.55(2.001\sigma\ell L\eta^2+R/\eta)$.
+
+\subsection{Conclusion of the half-line}\label{sec:concl}
+Collecting terms, the weighted count $C(N)$ of primes $p=v$ with $N-v$ prime or a product of two distinct primes satisfies $C(N)/\Theta\ge K_j(L)$, where
+\[
+ K_j(L)=(1-e^{-L/2})O-E_P-E_A-E_{S,j}-\frac{2L^2}{u_0}\Big(2e^{-aL}+e^{-(1-b)L}+e^{-L}+\frac L{\log2}e^{-L/2}\Big).
+\]
+Each counted mass is at most $1$, so $C(N)$ bounds the number of such primes from below.
+
+The form of this bound and the monotonicity argument below follow~\cite[(3.11) and \S3.3]{LS}.
+
+\begin{proposition}\label{prop:high}
+Assume GRH. Then $K_4(L)>0$ for $468.438103\le L\le640$ and $K_6(L)>0$ for $L\ge640$.
+\end{proposition}
+
+\begin{proof}
+The function $LK_j(L)$ increases. Multiplying $E_P$ by $L$ leaves the affine term $L\cdot G(1+\epsilon)e^{2\ell}M/(2t_3)$ plus a constant. The slope $O-G(1+\epsilon)e^{2\ell}M/(2t_3)$ is positive (asserted in the script). Every other loss, multiplied by $L$, is a positive combination of terms $L^me^{-vL}$ with $vL>m$ on the range. These decrease on the range if $467v>m$. For the factors $h_i$ we have $(1/2-t_i/k)\cdot467>5$ at each level. They occur with degree $m\le4$ in $L$. The highest degree comes from the centering loss. In $LE_{S,j}$ its contribution has degree $2+1+2+1=6$ in $L$, from the prefactor $L^2$, the block count $B_L$, the factor $4L^2$ and the multiplication by $L$. It decreases because $467a=43.008832>6$. The terms with $e^{-bL/2}$ and $e^{-bL/j}$ have degrees at most $5$ and $4$, with $467b/2>71$ and $467b/6>23$. The elementary terms have degree at most $4$ and larger exponents. Hence positivity at the left endpoint suffices. The script certifies $K_4(468.438103)>8.49\cdot10^{-10}$ and $K_6(640)>0.0574981$.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{rcccc}
+\toprule
+$L$ & $E_P\le$ & $E_A\le$ & $E_{S,j}\le$ & bound for $K_j$\\
+\midrule
+$468.438102$ & & & & $K_4<-5.97\cdot10^{-10}$\\
+$468.438103$ & & & & $K_4>8.49\cdot10^{-10}$\\
+$469$ & $2.94859865230$ & $0.0460940998848$ & $0.0160642105731$ & $K_4>0.000805396867$\\
+$500$ & $2.94926903784$ & $0.0276599305764$ & $0.00467625845916$ & $K_4>0.0299571327$\\
+$640$ & & & & $K_6>0.0574981511$\\
+$827.47$ & $2.95328283158$ & $9.06905373\cdot10^{-5}$ & $2.89136993\cdot10^{-8}$ & $K_6>0.0581888085$\\
+$4600$ & $2.95830890011$ & $1.13755803\cdot10^{-35}$ & $1.12649681\cdot10^{-71}$ & $K_6>0.0532534595$\\
+\bottomrule
+\end{tabular}
+\caption{Outward-rounded values. Every charge is rounded up in its last digit, and every entry in the last column is a rigorous bound; \texttt{check\_revision.py} certifies each of them. The rows $469$ and $500$ use $j=4$, and the rows from $640$ on use $j=6$. The endpoint $468.438103$ is the least multiple of $10^{-6}$ with $K_4>0$.}
+\label{tab:high}
+\end{table}
+
+\begin{remark}
+Two coarser variants are also certified. Dropping Lemma~\ref{lem:Lee} (using $j=6$ throughout) gives $L\ge475$ with margin $>0.0014486$. Further dropping the smooth-modulus table and the boundary correction gives $L\ge735$ with margin $>1.1256\cdot10^{-5}$. For the second variant, use $d_1=0.500001$ and $d_2=0.500001(\log(b/a)+2\epsilon)$. This applies because all modulus counts have arguments above $10^6$. In place of $S$, use $\ell\log(c/a)/b^2$. Indeed $0\le g'\le1/(2b^2)$ gives $0\le H'\le\log(c/a)/b^2$ on $(-\infty,D_*]$, so the left side of (\ref{eq:H}) is at most $H(D)\le H(1)+\ell\log(c/a)/(b^2L)$. The proof of Proposition~\ref{prop:high} is unchanged. At $L=4600$, Table~\ref{tab:high} gives more than $\tfrac12K_6(4600)\,U_NN/L^2>0.0266267\,U_NN/L^2$ primes. Li and Shen state the lower bound $0.0059\,U_NN/L^2$ for $L\ge4600$ in~\cite[Prop.~3.1]{LS}, but the proof there (p.~24) displays $C(N)/(U_NN/L^2)>0.0420627$. Our constant at $L=4600$ is smaller than that one.
+\end{remark}
+
+\section{The closed interval \texorpdfstring{$200\le\log N\le468.438103$}{200 <= log N <= 468.438103}}\label{sec:low}
+
+\subsection{Parameters}
+Put $a=47/500$, $b=1/3$, $d=17/100$, $z=N^a$, $y=N^b$ and $x=N^d$, so that $y^3=N$. The prime power $v$, coprime to $N$ and to all odd primes $\le43$, gets mass $\Lambda(v)W_0(v/N)$, where $W_0(t)=t(1-t)$ on $[0,1]$. The hit at $p$ is $p\mid N-v$. The reference mass is $M=N/6$, and we normalize by $\Theta=NU_N/(6L)$. The ordinary sum is the lower sift at $z$ minus half the upper sifts on the outer prime moduli $q\in[z,y)$. Here the medium primes are exactly those in $[z,y)$. By Lemma~\ref{lem:chen} with $y^3=N$, an unwanted squarefree complement of positive weight is $qrs$ with one medium prime $q$ and $r,s\ge y$, and its weight is $\frac12$. Its two orders of $r$ and $s$ are paid by subtracting $L/4$ times the ordered triple sum with weight $W_0(qrs/N)$, sifted at $x$. This is valid since $\log v\le L$, $W_0(1-t)=W_0(t)$, and the remaining primes $v>y>x$ pass the switched sieve. For the quadratic weight, the coefficient of the ordered triples and the removal of powers of head primes, see (B1) and (B3).
+
+\subsection{Elementary charges}\label{sec:elem12}
+Every mass is at most $L/4$. Nonsquarefree complements cost at most $\frac L4\cdot\frac{2N}z$, by summing $N/j^2$ over $j\ge z$. Small $v\le y$, the complement $m=1$ and proper prime powers cost at most $\frac L4(y+1+L\sqrt N/\log2)$. Dividing by $\Theta$ and using $U_N>u_0$, the total is at most
+\[
+ \frac{3L^2}{2u_0}\Big(2e^{-aL}+e^{-(1-b)L}+e^{-L}+\frac L{\log2}e^{-L/2}\Big).
+\]
+This decreases for $L\ge200$, and its value at $200$ is less than $0.00110777354$.
+
+\subsection{Adaptive weights and deviations}
+We use the deviations (\ref{eq:dev}) of Section~\ref{sec:dev}, with the head $3,5,\dots,43$ and $G=8000$, $J=1024$.
+
+\emph{Ordinary fee.} Let $\psi\eta$ be as in Lemma~\ref{lem:fold}, where the conductor of $\eta$ is a product of head primes. Every $v$ with positive mass is coprime to the head. So (\ref{eq:fourier}) holds with $T(\psi\eta)=\sum_v\Lambda(v)W_0(v/N)\psi(v)\eta(v)$ over these $v$, exactly as in Lemma~\ref{lem:ordfee}. Passing to the primitive character and to all $v$ changes the sum only at powers of primes that divide $N$, the outer modulus or the head. For each of these primes the change is at most $L/4$. Since $\log m\le L/2$, the total is at most $\frac L4\bigl(\tfrac32L/\log2+13\bigr)\le2L^2$; the script checks the larger value with $1.75$ in place of $\frac32$. Lemma~\ref{lem:smooth}(b) contributes a further $\frac12+(\log f_0+25)N^{-1/2}$. Here $\log f_0<3L/4$, because the sum of the logarithms of the head primes is less than $L/4$. The script checks that all these terms together are at most $0.01\sqrt N$. So, after division by $M=N/6$, each character $\psi\eta$ costs at most $6e^{-L/2}(0.26\log f_0+0.51)$. Let the outer modulus satisfy $\log m\le\xi L$. Lemma~\ref{lem:fold} sums over all $\varphi(m)\le e^{\xi L}$ characters $\psi$ for each fixed $\eta$ of conductor $v$. Since $\log f_0\le\xi L+\log v$, the fee for each $\eta$ is at most $6e^{-(1/2-\xi)L}\bigl(0.26(\xi L+\log v)+0.51\bigr)$.
+
+\emph{Switched fee.} By Lemma~\ref{lem:triple} below, each nonprincipal character of conductor $f$ costs at most $143(\log f+22)^3e^{-L/2}$ after division by $M$, where now $M=1.086N/(6L)$ is the reference mass of the switched source. By Lemma~\ref{lem:complete}(i) the principal character costs nothing. As above, for each head character $\eta$ of conductor $v$ the fee at index $\xi$ is at most $143(\xi L+\log v+22)^3e^{-(1/2-\xi)L}$.
+
+\emph{Head.} For $3,5,7,11,13$ we use the exact raw-cap polynomials of Section~\ref{sec:weights} at every cap that is a product of a subset of these primes, over all deletions. For each of them, the script records the model excess and the folded multiplier $B_0$ of (\ref{eq:Cv}), which groups the signed coefficients by primitive conductor~\cite[p.~6]{LS}, \cite[\S1.7, (14)]{LSB}. By Lemma~\ref{lem:fold}, this bounds the head's spectral fee relative to the unsifted fee. For later primes through $43$ an exact full head, with multiplier $2^h$ (Lemma~\ref{lem:moments}(i)), is an alternative witness, and the better option is taken. For the affine ordinary fee, the exact head uses half the logarithm of the head product. For the cubic switched fee it uses the full logarithm. The raw-cap options always use the full logarithm.
+
+\emph{Envelope.} We use the budget grid $\xi=\log m/L=i/8000$, $0\le i\le4000$, and the slabs of Section~\ref{sec:slabs} with $r=1+1/1024$. In (\ref{eq:slab}), each increment is rounded up on a $2^{-38}$ grid in exact integers. Lemma~\ref{lem:slab} proves that these sweeps dominate (\ref{eq:dev}) for every $L\in[200,468.438103]$. This includes the moving head-entry point. Appendix~\ref{app:slab} also compares each step with the code. At index $\xi$ and for fixed $v$, the two fees above equal $e^{-(1/2-\xi)L}$ times a polynomial of degree $n$ in $\xi L$ with nonnegative coefficients, where $n=1$ for the ordinary sieve and $n=3$ for the switched sieve. Let $\lambda\ge200$ be the left end of the $L$-range of a head entry. If $(1/2-\xi)\lambda\ge n$, the fee decreases for $L\ge\lambda$ and is evaluated at $\lambda$. Otherwise the exponential is evaluated at $\lambda$ and the polynomial at $468.438103$. Thus one sweep for each sieve yields envelopes valid for \emph{all} $L$ in the interval: $2{,}472$ slabs for the ordinary sieve and $3{,}079$ for the switched sieve.
+
+\subsection{Ordinary lower bound}
+With $D_0$ the root downward deviation and $U(u)$ the outer-prime upward deviation at the next budget tick, the ordinary sum in units of $\Theta$ is at least
+\[
+ \frac{V_N(z)L}{U_N}\Big[1-D_0-\frac12\sum_{z\le q<y}\frac{1+U(\log q/L)}{q-1}\Big],\qquad \frac{aLV_N(z)}{U_N}\ge(1-e(aL))\Big(1-\frac{L}{(z-1)\log2}\Big).
+\]
+Here a prime $q\mid N$ divides no $N-v$ with $(v,N)=1$, so its term in the ordinary sum is zero. Keeping its positive charge can only lower the bound. For $q\nmid N$ the outer modulus is coprime to $N$, as Lemma~\ref{lem:fold} requires. For the sum, integrate the nondecreasing step function $1+U$ against $du/u$ on $[a,b]$. Lemma~\ref{lem:cake} adds at most $2e(aL)(1+U(b))$. Dividing by $1-e^{-aL}$ accounts for $1/(q-1)$ in place of $1/q$. The script gives $D_0=278637908\cdot2^{-38}$, a medium half-charge $<0.781238571$, and an ordinary lower bound $>2.31603082783$.
+
+\subsection{Three windows and the switched charge}
+For $q$ use trapezoids in $\log p$ equal to $1$ on $[aL,(1-2b)L]$; for $r$ and $s$, on $[bL,(1-a-b)L]$. Each rises linearly from $0$ to $1$ across the preceding interval of length $1/5$ and falls linearly to $0$ across the following interval of length $1$. All needed triples lie on the plateaux. The form of the windows follows~\cite[p.~9]{LS}; see (B3). The source is the product of the windows with $W_0(qrs/N)$, against the fixed reference $M=1.086N/(6L)$.
+
+\begin{lemma}\label{lem:triple}
+Let $200\le L\le468.438103$. The unsifted total satisfies $T<M$, by the bound $1.084746175+0.000490245$. Under GRH, for each primitive nonprincipal $\chi$ of conductor $f$ with $\nu=\log f$, the triple sum twisted by $\chi$ is at most $0.055\sqrt N(\nu+22)^3$ in absolute value. Hence the normalized fee is $143(\nu+22)^3e^{-L/2}$ per character.
+\end{lemma}
+
+Lemma~\ref{lem:triple} is proved in Appendix~\ref{app:windows}.
+
+We complete the residues by Lemma~\ref{lem:complete}. Each prime factor of $qrs$ is at least $e^{aL-1/5}$, so a true survivor keeps at least the fraction $(1-1/(e^{aL-1/5}-1))^3$ of its mass. For the cutoff $x$ we have $dL\,V_N(x)/U_N\le(1+e(dL))/(1-1/(x-2))$. The switched charge in units of $\Theta$ is therefore at most
+\[
+ \frac{1.086}{4d}(1+U_S)\frac{1+e(200d)}{1-1/(e^{200d}-2)}\Big(1-\frac1{e^{200a-1/5}-1}\Big)^{-3}<2.29654307444,
+\]
+with $U_S=120391711377\cdot2^{-38}$.
+
+\begin{proposition}\label{prop:low}
+Assume GRH. For every even $N$ with $200\le\log N\le468.438103$, the sum of $(\log v)W_0(v/N)$ over primes $v$ with $N-v$ prime or a product of two distinct primes exceeds $0.01837997\,\Theta$. Since each term is at most $L/4$, the number of such $v$ exceeds
+\[
+ \tfrac23\cdot0.01837997\,U_NN/L^2>0.01225\,U_NN/L^2.
+\]
+\end{proposition}
+
+\begin{proof}
+All bounds above are uniform on the closed interval: every allowance is evaluated at $L=200$ or at the right endpoint, in its monotone direction. The difference $2.31603082783-2.29654307444-0.00110777354$ exceeds $0.01837997$.
+\end{proof}
+
+\section{The rows covering \texorpdfstring{$42.83\le\log N\le200$}{42.83 <= log N <= 200}}\label{sec:rows}
+
+\subsection{Rows, parameters and conditions}
+A \emph{row} is a closed interval $[\lambda,\Lambda]$ of values of $L$ together with four exact decimals $a,b,\varrho,d$. Put $z=N^a$, and use $N^d$ as the sifting limit of the switched sieve. Each row uses the grid parameters $(G,J)$ of Section~\ref{sec:slabs} and a maximal ratio $\varsigma$. They are chosen separately for the ordinary and the switched sieve. The interval $[\lambda,\Lambda]$ is covered by closed \emph{boxes} $[A,H]$ with rational endpoints and $H/A\le\varsigma$. The seven rows are in Table~\ref{tab:rows}. Consecutive rows share exactly the same rational endpoint, and the first and last endpoints are exactly $4283/100$ and $200$. The driver checks this.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+$[\lambda,\Lambda]$ & $a$ & $b$ & $\varrho$ & $d$ & $\mathcal O\le$ & $\mathcal S\le$ & $\mu\ge$ & boxes\\
+\midrule
+$[42.83,45]$ & $0.102$ & $0.349$ & $0.012$ & $0.180$ & $0.837049172196$ & $0.154812132641$ & $0.008138695163$ & $13+9$\\
+$[45,48]$ & $0.096$ & $0.349$ & $0.012$ & $0.175$ & $0.832144305994$ & $0.156728529101$ & $0.011127164905$ & $17+11$\\
+$[48,53]$ & $0.100$ & $0.349$ & $0.012$ & $0.175$ & $0.835369924067$ & $0.147815385506$ & $0.016814690427$ & $25+17$\\
+$[53,60]$ & $0.100$ & $0.341$ & $0.012$ & $0.180$ & $0.806871375806$ & $0.169087654760$ & $0.024040969434$ & $32+21$\\
+$[60,80]$ & $0.096$ & $0.341$ & $0.012$ & $0.170$ & $0.818525141946$ & $0.166268012763$ & $0.015206845291$ & $15+10$\\
+$[80,120]$ & $0.096$ & $0.341$ & $0.012$ & $0.170$ & $0.822811233477$ & $0.159004028519$ & $0.018184738004$ & $21+14$\\
+$[120,200]$ & $0.098$ & $0.337$ & $0.012$ & $0.175$ & $0.814349172965$ & $0.166183686395$ & $0.019467140640$ & $26+18$\\
+\bottomrule
+\end{tabular}
+\caption{The seven rows. The columns $\mathcal O$ and $\mathcal S$ are the bounds of Propositions~\ref{prop:ord} and~\ref{prop:sw}, rounded up to multiples of $10^{-12}$, and $\mu=1-\mathcal O-\mathcal S$ is computed from the rounded values. The last column gives the numbers of ordinary and switched boxes. For $\Lambda\le60$ we use $(G,J,\varsigma)=(4200,800,1.004)$ for the ordinary and $(3300,680,1.006)$ for the switched sieve. For $\lambda\ge60$ we use $(3300,700,1.020)$ and $(2600,600,1.030)$.}
+\label{tab:rows}
+\end{table}
+
+For every row the script asserts the following conditions, where $\sigma_0=0.23$:
+\begin{equation}\label{eq:cond}
+\begin{gathered}
+ 42.83\le\lambda<\Lambda\le200,\quad \tfrac13<b,\quad a<d<b,\quad a<1-2b,\quad \varrho>0,\quad b+\varrho<\tfrac12,\quad e^{a\lambda}>59,\\
+ a<\sigma_0<b,\quad 2\sigma_0+\tfrac2G<\tfrac12,\quad\sigma_0\lambda>2,\quad(1-d)\lambda>1,\quad\tfrac{1-a}b<3.6,\quad b\lambda>\log10^6 .
+\end{gathered}
+\end{equation}
+It also asserts that $G$ and $J$ are positive integers (as integer objects, not floating-point numbers), that $G$ is even, that $\varsigma>1$, and that all other inputs are exact decimals or rationals. Since $b>\frac13$, we have $1-2b<b$. The proof uses the row only through these conditions and the numerical checks stated below. No step depends on the particular row endpoints.
+
+In this section $P$ denotes the normalized triple mass defined in (\ref{eq:P}), not a set of primes.
+
+\subsection{Reciprocal primes and volumes}\label{sec:harm}
+Put $\Delta(t)=\sum_{3\le p\le e^t}\frac1p-\log t-(B-\frac12)$, with $B$ as in Lemma~\ref{lem:LN}. Put $T_1=\log10^{19}$ and $\gamma(t)=1.95e^{-t/2}/t$. We use certified numbers with the following properties. For all $t''\ge t'\ge t$,
+\begin{equation}\label{eq:Dbounds}
+ \Delta_-(t)\le\Delta(t')\le\Delta_+(t),\qquad
+ \Delta(t'')-\Delta(t')\le D(t),\qquad
+ \frac{u_0}{t'\,\Wc(e^{t'})}\le\Omega(t).
+\end{equation}
+For $t\ge\log2$, give each prime $p$ the mass $1/p$ at the exponent $\log p/L$. By the second bound and limits from the left, the mass of every bounded interval $I'\subset(t/L,\infty)$ is at most its $du/u$-mass plus $D(t)$. So Lemma~\ref{lem:cake} applies on $(t/L,\infty)$ with $\delta=D(t)$.
+
+\begin{lemma}\label{lem:harm}
+Assume RH.
+\begin{enumerate}
+\item[(i)] If $\log10^6\le t\le t'\le T_1$, then $\Delta(t')-\Delta(t)\le\gamma(t)$.
+\item[(ii)] If $\log10^6\le t\le T_1$, then
+\[
+ -\gamma(t)-e(T_1)\le\Delta(t)\le2\Big(1+\frac1t\Big)\gamma(t)+\gamma(T_1)+e(T_1).
+\]
+Both bounds also hold for $\Delta(t')$ for all $t'\ge t$.
+\item[(iii)] If $t\ge16$, then $|\Delta(t')|\le e(t)$ and $u_0/(t'\Wc(e^{t'}))\le1/(1-e(t))$ for all $t'\ge t$.
+\item[(iv)] Let $t_*\ge\log10^6$ and $[A,H]\subset[42.83,200]$ with $t_*=\theta A$. Then, for all $L\in[A,H]$ and $\theta L\le t'\le t''$,
+\[
+ L\big(\Delta(t'')-\Delta(t')\big)\le\min\Big\{2A\,e(\theta A),\ \frac{1.95}\theta e^{-\theta A/2}+2H\,e(T_1)\Big\}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Put $\phi(u)=1/(u\log u)$ and $\mathcal R(u)=u-\vartheta(u)$. Then $\mathcal R\ge0$ on $[10^6,10^{19}]$, and $\mathcal R\le1.95\sqrt u$ there (Lemma~\ref{lem:Buthe}). Let $10^6\le x<y\le10^{19}$. Partial summation and $\phi'<0$ give
+\[
+ \Delta(\log y)-\Delta(\log x)=-\int_x^y\phi\,d\mathcal R=\phi(x)\mathcal R(x)-\phi(y)\mathcal R(y)-\int_x^y\mathcal R|\phi'|\,du .
+\]
+The last two terms are $\le0$, and $\phi(x)\mathcal R(x)\le1.95x^{-1/2}/\log x$. This is (i). Use (i) with $t'=T_1$, and $\Delta(T_1)\ge-e(T_1)$. This gives the lower bound in (ii). For the upper bound, drop the term $\phi(x)\mathcal R(x)\ge0$ in the identity with $y=10^{19}$. With $|\phi'(u)|=(\log u+1)/(u\log u)^2$ and $u=e^w$, the last integral is at most
+\[
+ 1.95\int_t^{T_1}e^{-w/2}\frac1w\Big(1+\frac1w\Big)dw\le2\Big(1+\frac1t\Big)\gamma(t).
+\]
+Both bounds in (ii) are monotone in $t$. If $t'>T_1$, then $|\Delta(t')|\le e(t')\le e(T_1)$, because $e$ decreases for $t\ge2$. The first part of (iii) is Lemma~\ref{lem:LN}. The second follows from (\ref{eq:W}), applied just above $e^{t'}$, and from $C_*>u_0$. For (iv), the first bound is $2Le(\theta L)$. It decreases in $L$, because $L^2e^{-\theta L/2}$ decreases for $\theta L>4$. For the second bound, suppose first that $t'\le T_1$. By (i) the increment up to $\min(t'',T_1)$ is at most $\gamma(\theta L)$. Beyond $T_1$ it is at most $2e(T_1)$. If $t'>T_1$, the increment is at most $2e(T_1)$. Finally $L\gamma(\theta L)=1.95e^{-\theta L/2}/\theta$ decreases, and $L\le H$.
+\end{proof}
+
+For $t\ge16$ the bounds in (\ref{eq:Dbounds}) come from Lemma~\ref{lem:harm}. For $t>T_1$ we use $\Delta_\pm(t)=\pm e(t)$. Otherwise we use (ii). We take $D(t)=\min\{\Delta_+(t)-\Delta_-(t),2e(t)\}$ and $\Omega(t)=1/(1-e(t))$; the latter is the bound of Lemma~\ref{lem:harm}(iii). For $t<16$ the script enumerates the primes up to $e^{16}$. On each interval of length $1/256$ it bounds $\sum_{3\le p\le e^{t'}}1/p-\log t'$ and $u_0/(t'\Wc(e^{t'}))$ from both sides of every jump, as follows.
+\begin{itemize}
+\item For the lower bound it uses the sum at the left end and $\log$ at the right end. For the upper bound it exchanges the two ends. Here $1/p$ is rounded to a multiple of $2^{-64}$, down for the lower bound and up for the upper bound.
+\item For the volume it uses the product at the right end and $t'$ at the left end.
+\end{itemize}
+Beyond $16$, Lemma~\ref{lem:harm}(ii) at $t=16$ bounds the difference from the value at $16$. For the volume, the last entry of this finite table, which covers all $t'\ge16$, is $1/(1-e(16))$. Minima and maxima over all later intervals then give bounds for every $t'\ge t$, and $D(t)$ is the difference of the upper and the lower bound. The constant $B-\frac12$ is not computed. It is enclosed by the value at $16$ and $\Delta_\pm(16)$. Hence no asymptotic estimate is used at $z=N^a$, although $z$ is as small as $e^{4.32}$.
+
+The code may replace $t$ in $\Delta_\pm(t)$ by a smaller multiple of $1/256$; for $t<16$ it may also look up $D(t)$ and $\Omega(t)$ in the interval before the one that contains $t$. In $\mathcal Q_1$ and $\mathcal Q_2$ (Proposition~\ref{prop:ord}) it may replace an index $\lceil Gu\rceil$ by $\lceil Gu\rceil+1$. All these choices are valid. The numbers used still satisfy (\ref{eq:Dbounds}) at $t$, and the proofs below use only (\ref{eq:Dbounds}). A larger index is allowed, because $\Upsilon$ is nondecreasing. The choices also never make the columns $\mathcal O$ and $\mathcal S$ smaller. Indeed $\Delta_+$, $-\Delta_-$, $D$ and $\Omega$ are nonincreasing in $t$, and $\mathcal O$ is nondecreasing in each of them and in the values of $\Upsilon$. In $\mathcal S$ (Proposition~\ref{prop:sw}) this is clear for $-\Delta_-(d\lambda)$ and $\Omega$. As a function of $e_-=\Delta_-(a\lambda)$ alone, $\mathcal S$ has derivative $\mathcal S_0-\frac12$, and (\ref{eq:half}), with the values in the code, shows that this is negative on the relevant interval. So the printed columns are upper bounds for the quantities defined here.
+
+\subsection{The ordinary source and its fee}
+The source gives the integer $n$, $1\le n<N$, the mass $a_n=\Lambda(n)W_0(n/N)$ if $n$ is coprime to $N$ and to the $80$ odd primes $3,5,\dots,419$. Otherwise $a_n=0$. The hit $E_p$ is $p\mid N-n$, and the reference mass is $M=N/6$. Put $\beta=0.254602$. For the following fee, the removal of prime powers and the average over the twists, cf.~\cite[pp.~4--7]{LS} and~\cite[\S1.3.1, \S1.9.1]{LSB}; see (B3) and (B4).
+
+\begin{lemma}\label{lem:ordfee}
+Assume GRH. Let $m$ be an odd outer modulus coprime to $N$ with $\log m\le L/2$, and let $42.83\le L\le200$. Let $v$ be a squarefree product of the $80$ primes above, coprime to $mN$ and with $\log v\le200$. Let $\eta$ be a primitive character modulo $v$. For $\psi$ modulo $m$ put $T(\psi\eta)=\sum_na_n\psi(n)\eta(n)$. Put $c=0.09378$. If $q^e\parallel m$ for a prime $q\ge59$ and $e\in\{1,2\}$, we may also take $c=0.29718$. Then (\ref{eq:fourier}) holds, and
+\[
+ \frac1M\sum_{\psi\bmod m}|T(\psi\eta)-\delta(\psi\eta)M|\le\frac{6\varphi(m)}{\sqrt N}\Big[(\beta\log m-c)_++\beta\log v+\frac{10(L+200)^2}{\sqrt N}\Big]+\frac{7}{2\sqrt N}\ind_{v=1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $e$ be a product of head primes coprime to $mN$. Every $n$ with $a_n>0$ is coprime to $e$. So for a character modulo $me$ the sum depends only on its part $\psi$ modulo $m$ and on the primitive character $\eta$ that induces its part modulo $e$. With orthogonality this gives (\ref{eq:fourier}). Let $\omega$ be the primitive character that induces $\psi\eta$, and let $f$ be its conductor. Then $f\le mv$, so $\log f\le L/2+200$. The sums $T(\psi\eta)$ and $\sum_n\Lambda(n)\omega(n)W_0(n/N)$ differ only at powers of primes that divide $N$, $m$ or one of the $80$ head primes. There are at most $L/\log2+(L/2)/\log3+80$ such primes. For each of them the difference is at most $\sum_{k:\,p^k<N}\log p\cdot\frac14\le L/4$. Add the terms $\frac12+(\log f+25)N^{-1/2}$ of Lemma~\ref{lem:smooth}(b). The total is
+\[
+ \frac L4\Big(\frac L{\log2}+\frac L{2\log3}+80\Big)+\frac12+\frac{L/2+225}{\sqrt N}\le10(L+200)^2 .
+\]
+So $|T(\psi\eta)-\delta M|\le\sqrt N\,Z(\omega)+10(L+200)^2$. Here $\delta$ is $1$ exactly when $\omega$ is principal, that is, when $v=1$ and $\psi$ is principal. For $c=0.09378$ we use Lemma~\ref{lem:smooth}(c) and $\log f\le\log m+\log v$. In the other case write $m=q^em'$, and $\psi=\psi_q\psi'$ with $\psi_q$ modulo $q^e$ and $\psi'$ modulo $m'$. Fix $\psi'$ and average over $\psi_q$ with Lemma~\ref{lem:smooth}(d), where $\chi'=(\psi'\eta)^*$. Its conductor divides $m'v$, hence is coprime to $q$. In both cases the sum of $Z(\omega)$ over $\psi$ is at most
+\[
+ \varphi(m)(\beta(\log m+\log v)-c)+\tfrac7{12}\ind_{v=1},
+\]
+because $\frac7{12}$ occurs only for the one principal character. Finally, $\beta(X+Y)-c\le(\beta X-c)_++\beta Y$ for $X,Y\ge0$. This step only replaces an upper bound by a larger one. Multiply by $\sqrt N/M=6/\sqrt N$.
+\end{proof}
+
+Let the index of a state satisfy $\log m\le\xi L$ with $\xi\le\frac12$. Since $\varphi(m)\le e^{\xi L}$, Lemmas~\ref{lem:fold} and~\ref{lem:ordfee} give a progression fee of at most
+\begin{equation}\label{eq:ofee}
+ 6e^{-(\frac12-\xi)L}\Big[\Big((\beta\xi L-c)_++\frac{10(L+200)^2}{e^{L/2}}\Big)B_0+\beta B_1\Big]+\frac72e^{-L/2}\frac{|C_1|}{V},
+\end{equation}
+where $V$ is the model volume of the head. On a box $[A,H]$ the code replaces $10(L+200)^2e^{-L/2}$ by $10(H+200)^2e^{-A/2}$, and the other exponentials by their values at $A$. For the factor $(\beta\xi L-c)_+e^{-(1/2-\xi)L}$ it takes $L=A$ in both places if $(\frac12-\xi)A\ge2$ and $\beta\xi A\ge2c$. Under these conditions the factor decreases on $[A,H]$: its logarithmic derivative is $-(\frac12-\xi)+\beta\xi/(\beta\xi L-c)\le-(\frac12-\xi)+2/L\le0$. Otherwise the code uses $(\beta\xi H-c)_+$ and the exponential at $A$. Because of this rule, the stored fee need not be a nondecreasing function of the index. Corollary~\ref{cor:box} does not assume that it is.
+
+\subsection{Head bounds and sweeps on a box}\label{sec:boxes}
+Fix a box $[A,H]$. The head consists of the first $h$ odd primes. For the ordinary sieve these are the odd primes up to $e^{aH}$, but at most $80$ of them. For the switched sieve they are the odd primes up to $e^{aA}$, but at most $30$ of them. A head prime is deleted if it divides $N$, or if it exceeds the cutoff that belongs to the actual $L$ (this can happen only for the ordinary sieve). The stored bounds hold for every set of deleted primes, as follows.
+\begin{itemize}
+\item \emph{Start.} After $3,5,7,11,13$ we use the raw-cap options of Section~\ref{sec:head}. In them $B_1\le B_0\log15015$, $B_2\le B_0\log^215015$ and $|C_1|/V\le B_0$. We also use the exact head of these five primes.
+\item \emph{Single primes.} For each later head prime we apply (\ref{eq:dev}) with index shift $\lceil G\log p/A\rceil$, which is valid for all $L\ge A$. The new arrays are at least the old ones, so a deleted prime is covered.
+\item \emph{Other witnesses.} After some primes we take the minimum with the bounds from other valid polynomials for the same prefix. These are the exact head of at most $20$ primes, and the polynomials $Q_1Q_2$ of Lemma~\ref{lem:moments}(iii). In the second case $Q_1$ is exact on the first $n\le20$ primes, $Q_2$ is truncated at degree $k\le5$ (or exact, if at most five primes remain), and the remaining primes satisfy $\sum g_p<1$. Lemma~\ref{lem:moments}(iv) shows that their bounds also hold after deletions.
+\end{itemize}
+All conductors satisfy $\log v<200$, since the sum of the logarithms of the first $20$ odd primes plus $5\log419$ is below $200$. For the exact heads, the ordinary sieve uses $B_1=2^h\ell/2$. The switched sieve uses the larger values $2^h\ell$ and $2^h\ell^2$ for $B_1$ and $B_2$.
+
+If the ordinary head has fewer than $80$ primes, it contains all odd primes up to $z$ for every $L\in[A,H]$, and no slabs are needed. Otherwise $p_h=419$. The switched head contains all odd primes up to $59$, because $e^{a\lambda}>59$. In both cases $p_h>43$, so (\ref{eq:speed}) holds for all later primes. The sweep starts at a number $x_0\le X_h/H$, where $X_h=u_0/\Wc(p_h)$. Let $N^\theta$ be the cutoff, with $\theta=a$ or $\theta=d$. Its last coordinate is $u_0/(L\,\Wc(N^\theta))\le\theta\,\Omega(\theta A)$ by (\ref{eq:Dbounds}). The sweep stops only after it has passed this number. By Corollary~\ref{cor:box}, the resulting arrays bound the deviations at the cutoff for all $L\in[A,H]$ and all states with $\log m\le iL/G$. In this way we get:
+\begin{itemize}
+\item for the ordinary sieve, a lower array with $c=0.09378$, and an upper array with $c=0.29718$ for outer moduli $q$ or $q^2$ with a prime $q>z$ (so $q>59$);
+\item for the switched sieve, an upper array.
+\end{itemize}
+
+\subsection{The ordinary sum}\label{sec:rowsord}
+Put $h(u)=\min\{1,\max\{0,(u-b)/\varrho\}\}$. Every prime $q>z$ is marked large with probability $h(\log q/L)$ and medium otherwise, independently. A large prime is therefore $>N^b$. Apply Lemma~\ref{lem:chen} to every outcome, with $y=N^b$. Its hypotheses hold, because $1<z<y$ and $y^3>N$. Consequently, if a survivor $m$ is squarefree with at least three prime factors, its weight is positive only for outcomes in which $m=qrs$ with $q$ medium and $r,s$ large. Then $r,s>N^b$ and $q<N^{1-2b}<N^b$, so $h(\log q/L)=0$. These are the only outcomes with positive weight. Hence the expected positive part is
+\begin{equation}\label{eq:excess}
+ \tfrac12h\Big(\frac{\log r}L\Big)h\Big(\frac{\log s}L\Big)=\sum_{\text{the two orders of }r,s}\tfrac14h\Big(\frac{\log r}L\Big)h\Big(\frac{\log s}L\Big).
+\end{equation}
+For all other such $m$ the expected weight is at most $0$. The expected weight of $m$ is $1-\frac12\sum_{q\mid m}(1-h(\log q/L))$. This is the weight that we use in the ordinary sum.
+
+\emph{Nonsquarefree survivors.} We subtract an additional $\frac12$ for each prime $q\in(z,N^b]$ with $q^2\mid m$, and $1$ for each prime $q>N^b$ with $q^2\mid m$. If $q\le N^b$, then $h(\log q/L)=0$, so the first-power charge of $q$ is already $\frac12$. In both cases the total weight of a nonsquarefree $m$ is at most $0$. Let $\sigma_0=0.23$. We bound the charges at the primes $q\le N^{\sigma_0}$ by the upper sieve. For larger $q$ we use the next lemma. It gives two half-charges: one for all $q>N^{\sigma_0}$ and one for all $q>N^b$. For this split, cf.~\cite[(2.1), p.~3 and pp.~8--9]{LS}; for the odd-multiple version of the next lemma, cf.~\cite[p.~7]{LS} and~\cite[\S1.9.1]{LSB}. Writing a ramp as an average of cutoffs is in~\cite[pp.~10--11]{LS}.
+
+\begin{lemma}\label{lem:sample}
+Let $X\ge1$. Then $\displaystyle\sum_{k\le X,\,(k,6)=1}\frac kX\Big(1-\frac kX\Big)\le\frac X{18}+\frac14$.
+\end{lemma}
+
+\begin{proof}
+If $X<10/3$, only $k=1$ occurs, and its term is at most $\frac14$. Let $X\ge10/3$. Put $F_1(x)=\#\{k\le x:(k,6)=1\}-x/3$ and $F_2(x)=\int_0^xF_1$. On $[0,6]$ we have $F_2(x)=-\frac{x^2}6+(x-1)_++(x-5)_+$. So $F_2(6)=0$, both functions have period $6$, and $-\frac16\le F_2\le\frac12$. Two integrations by parts with $f(t)=t(1-t)$, for which $f(0)=f(1)=0$, $f'(1)=-1$ and $f''=-2$, show that the sum equals
+\[
+ \frac X{18}+\frac{F_2(X)}X-\frac2{X^2}\int_0^XF_2\le\frac X{18}+\frac1{2X}+\frac1{3X}=\frac X{18}+\frac5{6X}\le\frac X{18}+\frac14 .\qedhere
+\]
+\end{proof}
+
+Let $q^2\mid m$ for a survivor $m=q^2k$. Then $m$ is odd, because $n$ is coprime to the even number $N$. Also $3\nmid m$: if $3\nmid N$, the sieve removes multiples of $3$; if $3\mid N$, then $3\nmid n$. So $(k,6)=1$. Since $\Lambda(n)\le L$ and $W_0(n/N)=W_0(m/N)$, Lemma~\ref{lem:sample} with $X=N/q^2$ bounds the mass of these $m$ by $L(N/(18q^2)+\frac14)$. If $q^2>N$, this mass is $0$. At most $\sqrt N$ values of $q$ occur, and each one costs at most one full unit. So the terms with $\frac14$ cost at most $\frac L4\sqrt N$. The proper prime powers $n=p^k$, $k\ge2$, have at most $\sqrt N$ bases. For each base, $\sum_{k\ge2}\log p\cdot\frac14\le L/4$. The complement $m=1$ costs at most $L/4$. In units of $\frac N6\Vc_N(z)$ these three terms are at most $\frac{9L}{2\Vc_N(z)}e^{-L/2}$ in total. The two half-charges from the terms $N/(18q^2)$ are at most $\frac L{6\Vc_N(z)}\sum q^{-2}$ each, over $q>N^{\sigma_0}$ and over $q>N^b$.
+
+For $t\ge\log2$ the bound $\sum_{e^t<p\le e^w}\frac1p\le\log(w/t)+D(t)$ and partial summation give
+\begin{equation}\label{eq:sq}
+ \sum_{p>e^t}\frac1{p^2}=\int_t^\infty e^{-w}\sum_{e^t<p\le e^w}\frac1p\,dw\le e^{-t}\Big(\frac1t+D(t)\Big),\qquad
+ \sum_{p>e^t}\frac1{p(p-1)}\le\frac{1/t+D(t)}{e^t-1}.
+\end{equation}
+
+\begin{proposition}\label{prop:ord}
+Assume GRH. Let $\tau_N=\sum_{z<p\le N^d,\,p\mid N}g_p$. For every row and every even $N$ with $L\in[\lambda,\Lambda]$, the ordinary sum, reduced by all charges for nonsquarefree $m$, proper prime powers $n$ and $m=1$, is at least
+\[
+ \frac N6\,\Vc_N(z)\Big[1-\mathcal O+\tfrac12\big(\Delta(aL)+\tau_N\big)\Big],
+\]
+where $\mathcal O$ is computed as follows. Let $\Upsilon(u)=1+U_{\lceil Gu\rceil}$, where $U$ is the maximum over all boxes of the ordinary upper arrays. Let $D_0$ be the maximum over all boxes of the lower array at index $0$. For $\theta\in(b,b+\varrho]$ let $a=x_0<x_1<\dots<x_n=\theta$ be such that the interior points are the multiples of $1/G$ in $(a,\theta)$, and let $\Upsilon_k$ be the value of $\Upsilon$ on $(x_{k-1},x_k]$. Put
+\begin{equation}\label{eq:Mtheta}
+\begin{aligned}
+ \mathcal M(\theta)=\frac12\Big\{&\sum_{k=1}^n\Upsilon_k\log\frac{x_k}{x_{k-1}}-\Upsilon_1\Delta_-(a\lambda)-\sum_{k=2}^n(\Upsilon_k-\Upsilon_{k-1})\Delta_-(x_{k-1}\lambda)\\
+ &+\Upsilon_n\Delta_+(\theta\lambda)+\Delta_-(a\lambda)\Big\}.
+\end{aligned}
+\end{equation}
+With $l_j=a+(\sigma_0-a)j/24$ put
+\begin{align*}
+ \mathcal Q_1&=\min\Big\{\sum_{j=0}^{23}\Upsilon(2l_{j+1})\frac{\log(l_{j+1}/l_j)+D(l_j\lambda)}{2(e^{l_j\lambda}-1)},\ \frac{\Upsilon(2\sigma_0)}{2(e^{a\lambda}-1)}\Big\},\\
+ \mathcal Q_2&=\Upsilon(b+\varrho)\frac{1/(\sigma_0\lambda)+D(\sigma_0\lambda)}{2(e^{\sigma_0\lambda}-1)},\qquad \nu=\frac{a\lambda\,\Omega(a\lambda)}{u_0},\\
+ \mathcal T&=\frac{\lambda\nu}6\sum_{\theta\in\{\sigma_0,b\}}\Big(\frac1{\theta\lambda}+D(\theta\lambda)\Big)e^{-\theta\lambda}+\frac92\lambda\nu e^{-\lambda/2}.
+\end{align*}
+Then $\mathcal O=D_0+\frac1{24}\sum_{j=1}^{24}\mathcal M_j+2\mathcal Q_1+\mathcal Q_2+\mathcal T$, with $\mathcal M_j=\mathcal M(b+j\varrho/24)$. If $\lambda<60$, we may replace $\mathcal M_j$ by its minimum with the maximum over all boxes of the number (\ref{eq:Mtheta}) computed from the box itself, that is, with the upper array of the box in place of $U$ and with $A$ in place of $\lambda$.
+\end{proposition}
+
+\begin{proof}
+Fix $L$. It lies in a box, so its arrays are bounded by the maxima over all boxes. For the unit weight, the lower array at index $0$ gives the mass at least $\frac N6\Vc_N(z)(1-D_0)$. A prime $q\mid N$ divides no $m$. For a prime $q\nmid N$, the upper array bounds the mass of the survivors divisible by $q$ by $\frac N6\Vc_N(z)\Upsilon(\log q/L)/(q-1)$. For those divisible by $q^2$ it gives $\frac N6\Vc_N(z)\Upsilon(2\log q/L)/(q(q-1))$. All indices used are at most $G/2$ by (\ref{eq:cond}). The array $U$ is nondecreasing (the script asserts this), so $\Upsilon$ is nondecreasing.
+
+\emph{The medium charge.} Write $u=\log q/L$ and
+\[
+ \frac{1-h(u)}{q-1}=\frac{1-h(u)}q+\frac{1-h(u)}{q(q-1)} .
+\]
+The function $1-h$ is the mean of the indicators $\ind_{u\le\theta}$ for $\theta$ uniform on $[b,b+\varrho]$. The sum $\frac12\sum_{z<q\le N^\theta}\Upsilon(u)/q$ is nondecreasing in $\theta$. So its mean over $\theta$ is at most its mean over the $24$ right endpoints $b+j\varrho/24$. Fix such a $\theta$. Then Abel summation gives
+\[
+ \sum_{z<q\le N^\theta}\frac{\Upsilon(u)}q=\sum_{k=1}^n\Upsilon_k\log\frac{x_k}{x_{k-1}}+\Upsilon_n\Delta(\theta L)-\Upsilon_1\Delta(aL)-\sum_{k=2}^n(\Upsilon_k-\Upsilon_{k-1})\Delta(x_{k-1}L).
+\]
+Since $\Upsilon$ is nondecreasing, we may replace $\Delta(\theta L)$ by $\Delta_+(\theta\lambda)$ and $\Delta(x_{k-1}L)$ by $\Delta_-(x_{k-1}\lambda)$. Further, $\Delta(aL)\ge\Delta_-(a\lambda)$ and $\Upsilon_1\ge1$, so
+\[
+ -\Upsilon_1\Delta(aL)\le-\Upsilon_1\Delta_-(a\lambda)-\big(\Delta(aL)-\Delta_-(a\lambda)\big).
+\]
+Hence $\frac12\sum_{z<q\le N^\theta}\Upsilon(u)/q\le\mathcal M(\theta)-\frac12\Delta(aL)$. The same proof works with the upper array and the left end $A$ of a box that contains $L$, as long as that array is nondecreasing. The script asserts this for each box. Both versions have the same term $-\frac12\Delta(aL)$, for every $\theta$. This justifies the minimum in the last sentence of the proposition, separately for each $j$. So the part with $1/q$ of the medium charge, over all primes, is at most $\frac1{24}\sum_j\mathcal M_j-\frac12\Delta(aL)$.
+
+\emph{Square terms.} The finite square charge is at most $\frac12\sum_{z<q\le N^{\sigma_0}}\Upsilon(2u)/(q(q-1))$. Split this sum at the points $l_jL$. On one part $1/(q(q-1))\le q^{-1}/(e^{l_j\lambda}-1)$, and the sum of $1/q$ is at most $\log(l_{j+1}/l_j)+D(l_j\lambda)$. Alternatively, all these $q$ together give at most $\Upsilon(2\sigma_0)$ times $\frac12\sum_{n>z}1/(n(n-1))=1/(2\lfloor z\rfloor)\le1/(2(e^{a\lambda}-1))$. So $\mathcal Q_1$ bounds the finite square charge. It also bounds the correction $\frac12\sum(1-h(u))\Upsilon(u)/(q(q-1))$ over $q\le N^{\sigma_0}$, because $\Upsilon(u)\le\Upsilon(2u)$. For $q>N^{\sigma_0}$, (\ref{eq:sq}) bounds this correction by $\mathcal Q_2$. The sum of the charges at larger $q$ and of the terms discussed above is at most $\mathcal T$. Indeed $1/\Vc_N(z)\le1/\Wc(z)\le aL\,\Omega(a\lambda)/u_0$ and (\ref{eq:sq}) bound them by the expression $\mathcal T$ with $L$ in place of $\lambda$ outside $D$ and $\Omega$. It is a sum of nonnegative multiples of $Le^{-\theta L}$ and $L^2e^{-\theta L}$ with $\theta\in\{\sigma_0,b,\frac12\}$. These decrease on $[\lambda,\Lambda]$, because $\theta\lambda>2$.
+
+\emph{The credit for divisors of $N$} (cf.~\cite[pp.~4,~7,~9]{LS}). The upper bounds above include all primes $q>z$. But no $m$ is divisible by a prime that divides $N$. If $z<p\le N^d$ and $p\mid N$, then $\log p/L\le d<b$. So $h(\log p/L)=0$, and the upper bound contains at least $\frac12\Upsilon g_p\ge\frac12g_p$ for this prime. Removing these terms improves the bound by at least $\frac12\tau_N$.
+\end{proof}
+
+\subsection{The switched sum}\label{sec:rowssw}
+By (\ref{eq:excess}) we have to subtract, over primes $n=N-qrs$,
+\[
+ (\log n)W_0(n/N)\cdot\tfrac14h\Big(\frac{\log r}L\Big)h\Big(\frac{\log s}L\Big),
+\]
+summed over ordered triples of primes with $z<q<N^{1-2b}$. Since $W_0(n/N)=W_0(qrs/N)$ and $\log(1-t)\le-\sum_{j\le4}t^j/j$ for $0\le t<1$,
+\begin{equation}\label{eq:WL}
+ (\log n)\,W_0\Big(\frac nN\Big)\le L\,W_L\Big(\frac{qrs}N\Big),\qquad W_L(t)=t(1-t)\Big(1-\sum_{j=1}^4\frac{t^j}{jL}\Big)\quad(0\le t\le1).
+\end{equation}
+The last factor is nonnegative, because $1+\frac12+\frac13+\frac14=\frac{25}{12}<L$. For this weight, cf.~\cite[p.~9]{LS} and~\cite[\S1.9.2]{LSB}.
+
+Let $\bar a=\frac12(a+1-2b)$. The two \emph{bands} are $(l,w]=(a,\bar a]$ and $(\bar a,1-2b]$. The two bands and the form of the windows below follow~\cite[p.~9]{LS}; see (B4). For the triples whose first prime has its exponent in $(l,w]$, give $r$ and $s$ the weight $h_l(\log r/L)h_l(\log s/L)$. The trapezoid $h_l$ rises linearly from $0$ to $1$ on $[b,b+\varrho]$. It equals $1$ on $[b+\varrho,t_l]$, where $t_l=\max\{b+\varrho,1-l-b\}$. It falls linearly to $0$ on $[t_l,t_l+\frac1{50}]$ and vanishes elsewhere. If $qrs<N$, $q>N^l$ and $s>N^b$, then $\log r/L<1-l-b\le t_l$. So $h_l=h$ at the two large primes of every triple in (\ref{eq:excess}). We extend the sum to all ordered triples of primes whose first exponent lies in a band, and weight them with $h_l$ and $W_L(qrs/N)$. Primes may be equal. This only enlarges it.
+
+Let $T$ be the total mass of this source, and let a certified number $P>0$ satisfy
+\begin{equation}\label{eq:P}
+ \frac{6LT}N\le P
+\end{equation}
+for all $L$ in the box under consideration. The same number $P$ is used for every $L$ in the box. The eligible sieve primes are the odd primes $p\le N^d$ with $p\nmid N$. If $n=N-qrs$ is a prime larger than $N^d$, none of them divides $N-qrs$. For primes $n\le N^d$ we use, as in~\cite[pp.~3,~17]{LS} and~\cite[\S\S1.4, 1.9.1]{LSB}, that $n$ determines $m=qrs$ and that (\ref{eq:excess}) is at most $\frac12$. Since $W_0(n/N)\le n/N\le N^{d-1}$, these primes cost at most $\frac12L\,N^dN^{d-1}$. In units of $\frac N6\Vc_N(z)$ this is at most $3Le^{-2(1-d)L}/\Vc_N(z)$. The script charges the larger amount $6Le^{-2(1-d)L}/\Vc_N(z)$.
+
+We complete the residues by Lemma~\ref{lem:complete} with reference mass $M=PN/(6L)\ge T$. The large primes exceed $N^b>N^d$. So only $q>z$ can divide a sieve modulus, and the retained fraction is at least $1-1/(e^{a\lambda}-1)=:1/c_0$. Let $U^S$ be the upward deviation at index $0$ at the sifting limit $N^d$ for the completed source in the box. Then the charge for the primes $n>N^d$ is at most
+\begin{equation}\label{eq:swcharge}
+ \frac L4\,c_0\,\frac{PN}{6L}(1+U^S)\Vc_N(N^d)=\frac N6\Vc_N(z)\cdot\frac{c_0P(1+U^S)}4\cdot\frac{\Vc_N(N^d)}{\Vc_N(z)} .
+\end{equation}
+The script uses the maximum over all boxes of the product $P(1+U^S)$. So every $P$ stays paired with the fee of its own box.
+
+\subsection{The mass of the triples}
+The exponential form of the weight, the average over independent cutoffs, the transfer of the two prime measures one after the other, the increasing kernel and the nonincreasing function of the first exponent follow~\cite[pp.~10--11]{LS}; see (B4).
+
+Fix a box $[A,H]$ and a band $(l,w]$, and let $L\in[A,H]$. With $qrs/N=e^{-\omega}$ we have $W_L(qrs/N)=\frac N{qrs}F_L(\omega)$, where
+\[
+ F_L(\omega)=(e^{-2\omega}-e^{-3\omega})\Big(1-\sum_{j=1}^4\frac{e^{-j\omega}}{jL}\Big)\quad(\omega\ge0),\qquad F_L(\omega)=0\quad(\omega<0).
+\]
+We have $0\le F_L\le F_H\le\frac4{27}$, since $t^2(1-t)\le\frac4{27}$ on $[0,1]$. As a function of $t=e^{-\omega}\in(0,1)$, $F_H$ is a product of the positive log-concave functions $t^2$, $1-t$ and $1-\sum t^j/(jH)$. The last of these is concave. So all superlevel sets of $F_H$, its translates and their restrictions to half-lines are intervals.
+
+Use the mass $1/p$ at the exponent $\log p/L$. For the upper bound replace the falling ramp of $h_l$ by $1$. The rising ramp is the mean over $\theta$ uniform on $[b,b+\varrho]$ of $\ind_{u>\theta}$. It is at most the mean over the $12$ left endpoints $\theta_i=b+i\varrho/12$, $0\le i\le11$. So it is enough to average over the $144$ pairs $(\theta_i,\theta_j)$. By symmetry, pairs with $i\ne j$ can be counted twice. The band's contribution to $6LT/N$ is then at most the mean over these pairs of
+\begin{equation}\label{eq:triple}
+ 6L\sum_q\sum_{r>N^{\theta_i}}\sum_{s>N^{\theta_j}}\frac1{qrs}\,F_H\big(L(1-u_q-u_r-u_s)\big),
+\end{equation}
+where $u_q=\log q/L$ and so on. The terms are zero unless $u_r,u_s\le1-l-b$.
+
+\emph{The large primes.} Let $\hat\delta\ge L\delta$, where $\delta$ bounds the excess of the $1/p$-mass over the $du/u$-mass on all intervals of exponents in $(b,\infty)$. Lemma~\ref{lem:harm}(iv) with $\theta=b$ gives such a $\hat\delta$. Put $\kappa=\log((1-l-b)/b)$. By Lemma~\ref{lem:cake}, first replace the measure for $r$ with $q$ and $s$ kept discrete. Then replace the measure for $s$ with $q$ discrete and $r$ continuous. The mass of $q$ is at most $\log(w/l)+D(lA)$. The mass of $s$ is at most $\kappa+\delta$, and after the first replacement the mass of $r$ is at most $\kappa$. So the total cost is at most
+\begin{equation}\label{eq:trcost}
+ \frac89\hat\delta\Big[2\kappa+\frac{\hat\delta}A\Big]\Big(\log\frac wl+D(lA)\Big).
+\end{equation}
+
+\emph{The convolution.} Let $\theta,\theta'\ge b$. The sum of two exponents with measures $du/u$ on $u>\theta$ and on $u>\theta'$ has density
+\[
+ K(\xi)=\frac1\xi\,\log\frac{(\xi-\theta)(\xi-\theta')}{\theta\theta'}\quad(\xi\ge\theta+\theta'),\qquad K(\xi)=0\quad(\xi<\theta+\theta').
+\]
+Put $\ell(\xi)=\xi K(\xi)$. For $\theta+\theta'\le\xi\le1-a$ we have $\xi/\theta,\xi/\theta'\le(1-a)/b<3.6$. Let $X=\xi/\theta$ and $Y=\xi/\theta'$. Then
+\[
+ \ell=\log((X-1)(Y-1))<2\log2.6<2\le\frac{X}{X-1}+\frac{Y}{Y-1}=\xi\ell'(\xi).
+\]
+Hence $K'=(\ell'-K)/\xi>0$. From $\xi K''+2K'=\ell''<0$ we also get $K''<0$. So on $[\theta+\theta',1-a]$ the kernel $K$ is increasing and concave. Therefore the positive part of its tangent at a point $\xi_0>\theta+\theta'$ is at least $K$ at all $\xi\le\xi_0$, including the region below $\theta+\theta'$ where $K=0$.
+
+\emph{The integral.} At a fixed first exponent $u$, the sums over the continuous large primes give
+\[
+ \Psi(u)=6\int_0^\infty F_H(\omega)\,K(1-u-\omega/H)\,d\omega .
+\]
+Here we used that $K$ is nondecreasing, so we may replace $L$ by $H$ in the argument. The function $\Psi$ is nonincreasing in $u$. If $1-u>\theta+\theta'$, we replace $K$ by the positive part of its tangent at $1-u$. Then the integral is an exact combination of $e^{-n\omega}$ and $\omega e^{-n\omega}$, $2\le n\le7$, up to the zero of the tangent. If it is not decided whether $1-u>\theta+\theta'$, we use $K\le K(1-u)$ and $6\int F_H\le1$, or $0$ when $1-u\le\theta+\theta'$. Let $\Psi^+(u)$ be the resulting upper bound for $\Psi(u)$. Cut the band into $64$ parts $[y_k,y_{k+1}]$ of equal length. On $[y_k,y_{k+1}]$ we have $\Psi\le\Psi^+(y_k)$. So
+\begin{equation}\label{eq:psi}
+ \sum_q\frac1q\Psi(u_q)\le\sum_{k=0}^{63}\Psi^+(y_k)\log\frac{y_{k+1}}{y_k}+D(lA)\Psi^+(l).
+\end{equation}
+Lemma~\ref{lem:cake} gives the last term: $\Psi$ is nonincreasing, so its superlevel sets in the band are intervals, and $\Psi\le\Psi^+(l)$. The sum over the two bands of the mean of (\ref{eq:psi}) over the $144$ pairs, plus (\ref{eq:trcost}), is our number $P$. It satisfies (\ref{eq:P}) for all $L\in[A,H]$. In the code $P$ is an Arb ball. The fee (\ref{eq:swfee}) and the product $P(1+U^S)$ are rounded up over the whole ball. So they are valid for $P$ equal to its upper endpoint, which satisfies (\ref{eq:P}).
+
+\subsection{Nonprincipal characters}\label{sec:rowschar}
+By Lemma~\ref{lem:complete}, for a nonprincipal character with inducing primitive character $\chi$ we have to bound, for each band, the sum over its triples weighted with $\chi(qrs)$.
+
+\emph{Separation.} The Mellin transform of $W_L$ is $\widetilde W_L(s)=K_0(s)-\sum_{j=1}^4K_j(s)/(jL)$, where $K_j(s)=1/((s+j+1)(s+j+2))$.
+
+The next lemma, the substitution after it and the three moments follow~\cite[pp.~15--16]{LS} and~\cite[\S1.9.2]{LSB}; the last step of the proof and the integration of the moments are different. See (B4).
+
+\begin{lemma}\label{lem:mellin}
+Let $L\ge42.83$. On $\Re s=\frac12$ we have $|\widetilde W_L(s)|\le|K_0(s)|$.
+\end{lemma}
+
+\begin{proof}
+Let $s=\frac12+i\tau$ and $X=(s+1)(s+2)=\frac{15}4-\tau^2+4i\tau$. Then $(s+j+1)(s+j+2)=X+j(4+j)+2ij\tau$, so
+\[
+ |X|^2\,\Re\Big(\frac{K_0}{K_j}-1\Big)=\Re\big((j(4+j)+2ij\tau)\overline X\big)=j\Big((4+j)\tfrac{15}4+(4-j)\tau^2\Big)\ge0\qquad(1\le j\le4).
+\]
+So $\Re(K_0/K_j)\ge1$. Therefore $|1-K_j/K_0|\le1$, since this holds exactly when $\Re(K_0/K_j)\ge\frac12$. Since $\sum_{j\le4}1/(jL)\le1$, the quotient
+\[
+ \frac{\widetilde W_L}{K_0}=\Big(1-\sum_j\frac1{jL}\Big)\cdot1+\sum_j\frac1{jL}\Big(1-\frac{K_j}{K_0}\Big)
+\]
+is a convex combination of numbers of absolute value at most $1$.
+\end{proof}
+
+By Mellin inversion on $\Re s=\frac12$, the twisted sum of one band is
+\begin{equation}\label{eq:sep}
+ \frac{\sqrt N}{2\pi}\int_{-\infty}^\infty\widetilde W_L(\tfrac12+i\tau)N^{i\tau}\,\mathcal A_\chi(\tau)\mathcal B_\chi(\tau)^2\,d\tau .
+\end{equation}
+Here
+\[
+ \mathcal A_\chi(\tau)=\sum_q\chi(q)q^{-1/2-i\tau},\qquad\mathcal B_\chi(\tau)=\sum_ph_l\Big(\frac{\log p}L\Big)\chi(p)p^{-1/2-i\tau},
+\]
+where $q$ runs over the primes of the band. All three sums contain the same character. For $k=0,1,2$ let $m_k$ be an upper bound for
+\[
+ \frac1{2\pi}\int_{-\infty}^\infty|K_0(\tfrac12+i\tau)|\log^k(4+|\tau|)\,d\tau .
+\]
+With the substitution $\omega=4/(4+|\tau|)$ this integral becomes
+\[
+ \int_0^1\frac{16}{\pi\sqrt{(64(1-\omega)^2+9\omega^2)(64(1-\omega)^2+25\omega^2)}}\,\log^k\frac4\omega\,d\omega .
+\]
+To get $m_k$, the script cuts $[0,1]$ into $512$ equal parts. On each part it bounds the algebraic factor by a constant and integrates $\log^k(4/\omega)$ exactly.
+
+\emph{The pointwise envelope.} The bound follows the method of~\cite[pp.~12--14]{LS} and~\cite[\S1.5, (9); \S1.12, (25)--(26); \S1.12.1; \S1.15.1]{LSB}; see (B4).
+\begin{lemma}\label{lem:env}
+Assume GRH. For each box and band there are certified numbers $g_0,g_1\ge0$ such that, for every $L\in[A,H]$, every primitive nonprincipal character $\chi$ of conductor $f$, and every real $\tau$,
+\[
+ |\mathcal B_\chi(\tau)|\le g_0+g_1\big(\log f+\log(4+|\tau|)\big).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $(t_0,t_1,t_2,t_3)=A\cdot(b,b+\varrho,t_l,t_l+\frac1{50})$. First let $L=A$. Let $h_A$ be the trapezoid with these corners in the variable $\log p$, and put $H_0(v)=h_A(v)/v$. Its area is
+\[
+ I=\log\frac{t_2}{t_1}-\frac{t_0}{t_1-t_0}\log\frac{t_1}{t_0}+\frac{t_3}{t_3-t_2}\log\frac{t_3}{t_2}.
+\]
+On the three sides of the trapezoid, $H_0'$ is equal to $\frac{t_0}{t_1-t_0}v^{-2}$, $-v^{-2}$ and $-\frac{t_3}{t_3-t_2}v^{-2}$. Extend each piece by $0$. Their masses $\int|\cdot|$ are $(M_1,M_2,M_3)=(\frac1{t_1},\frac1{t_1}-\frac1{t_2},\frac1{t_2})$. Their total variations, including the jumps at both ends, are at most
+\[
+ (N_1,N_2,N_3)=\Big(\frac2{(t_1-t_0)t_0},\ \frac2{t_1^2},\ \frac{2t_3}{(t_3-t_2)t_2^2}\Big),
+\]
+since each piece is monotone in absolute value. One integration by parts, and a second one for the three pieces, show that $|\widehat H_0(\omega)|\le\mathcal D(|\omega|)$, where
+\[
+ \mathcal D(\omega)=\min\Big\{I,\ \frac1\omega\sum_{i=1}^3\min\Big(M_i,\frac{N_i}\omega\Big)\Big\}\quad(\omega>0)
+\]
+is nonincreasing. For general $L\in[A,H]$ the corresponding function is $v\mapsto\frac AL H_0(\frac ALv)$. It has the same area, and its derivative masses and variations are at most $M_i$ and $N_i$, because $A/L\le1$. Hence its transform is also bounded by $\mathcal D$.
+
+Let $\alpha\ge1$, and let $\mathcal K$ be an upper bound for $\sup_{\omega\ge0}(\alpha^2+\omega^2)\mathcal D(\omega)$. The script computes one on a finite increasing grid that starts at $0$. Between two neighbouring grid points it uses $\mathcal D$ at the left point and $\alpha^2+\omega^2$ at the right point. Beyond the last grid point $\omega_*$ it uses $(1+\alpha^2/\omega_*^2)\sum_iN_i$. Put $\sigma=\frac12+\alpha$. Then Lemma~\ref{lem:compact} and the analogue of (\ref{eq:had}) at $\sigma+i\tau$ bound the zeros' contribution by
+\[
+ \mathcal K\sum_\gamma\frac1{\alpha^2+(\gamma-\tau)^2}=\frac{\mathcal K}\alpha\Big\{\frac12\log\frac f\pi+\frac12\Re\psi_0\Big(\frac{\sigma+\kappa_\chi+i\tau}2\Big)+\Re\frac{L'}L(\sigma+i\tau,\chi)\Big\},
+\]
+where $\kappa_\chi\in\{0,1\}$ is the parity. By (\ref{eq:binet}), $\Re\psi_0(\omega)\le\log|\omega|+1/(12(\Re\omega)^2)$, where $\omega=\frac12(\sigma+\kappa_\chi+i\tau)$. Here $12(\Re\omega)^2\ge3\sigma^2$. Further, $\log|\omega|\le\log\frac{\sigma+1}2+\log(4+|\tau|)$. Also $|L'/L(\sigma+i\tau,\chi)|\le-\zeta'/\zeta(\sigma)\le\mathcal E$. Here $\mathcal E$ is the ratio with numerator $\sum_{n\le512}(\log n)n^{-\sigma}+\int_{512}^\infty(\log t)t^{-\sigma}dt$ and denominator $\sum_{n\le512}n^{-\sigma}$. Hence the zeros contribute at most
+\[
+ \frac{\mathcal K}{2\alpha}\Big(\log f+\log(4+|\tau|)+\Big(\log\frac{\sigma+1}{2\pi}+\frac1\sigma+\frac1{3\sigma^2}+2\mathcal E\Big)_+\Big);
+\]
+the extra term $1/\sigma$ is harmless. We put $g_1=\mathcal K/(2\alpha)$. The script tries seven values of $\alpha$ and keeps one of these valid pairs. A floating-point number only decides which pair is kept.
+
+The other terms of Lemma~\ref{lem:compact} do not depend on $f$ and $\tau$. They are added to $g_0$:
+\begin{itemize}
+\item \emph{Trivial zeros.} They contribute at most $I\sum_{n\ge0}e^{-(2n+\frac12)t_0}=Ie^{-t_0/2}/(1-e^{-2t_0})$.
+\item \emph{Prime squares.} They contribute at most $\frac12\sum\frac1p\le\frac12(\log\frac{t_3}{t_0}+D(\frac{t_0}2))$. The sum is over $t_0<2\log p\le t_3$ for $L=A$, and the bound is uniform in $L$. At the lower end point the window is $0$. The script also checks $t_0/2>\log25$.
+\item \emph{Powers $p^j$, $j\ge3$.} For $3\le j\le24$ they contribute at most $\frac1j\sum n^{-j/2}$ over the integers $n\ge\max(e^{t_0/j},2)=e^X$. This is at most $\frac1j(e^{-jX/2}+e^{(1-j/2)X}/(j/2-1))$. For $j\ge25$ we use $\sum_{n\ge2}n^{-j/2}\le2^{-j/2}(1+\frac2{j/2-1})$, $1/j\le\frac1{25}$, and a geometric series of ratio $2^{-1/2}$.\qedhere
+\end{itemize}
+\end{proof}
+
+\emph{Second moments.} For the next lemma, cf.~\cite[p.~14; (2.14)]{LS} and~\cite[\S1.5, pp.~6--7; \S1.11, (21)]{LSB}; see (B4).
+\begin{lemma}\label{lem:moment}
+Let $m\ge1$ be odd, $L\ge A$, $0<\theta_1<\theta_2$ and $\theta_1A\ge\log2$ (so that all primes below are odd). For primes $p$ with $\theta_1L<\log p\le\theta_2L$, let $|a_p|\le p^{-1/2}$. Put $D_1=D(\theta_1A)$, $c=\frac12(\theta_1+\theta_2)$ and
+\[
+ \mathcal H=\log\frac{\theta_2}{\theta_1}+D_1,\qquad
+ \mathcal C=\min\Big\{\frac{\mathcal H}2,\ \frac2A\Big[\frac1c+2\Big(\frac1{\theta_1}-\frac1c\Big)e^{-(\theta_2-c)A/2}\Big]+\frac{D_1}2\Big\}.
+\]
+Then
+\[
+ \frac1{\varphi(m)}\sum_{\psi\bmod m}\Big|\sum_pa_p\psi(p)\Big|^2\le\mathcal H+\mathcal C\,\frac{e^{\theta_2L}}m .
+\]
+\end{lemma}
+
+\begin{proof}
+By orthogonality the left side is $\sum a_p\overline{a_{p'}}$ over the pairs with $p\equiv p'\bmod m$ and $(pp',m)=1$. The diagonal is at most $\sum1/p\le\mathcal H$. Let $Y=e^{\theta_2L}$. Two different odd numbers in one residue class modulo the odd number $m$ differ by a multiple of $2m$.
+
+First bound: $2|a_pa_{p'}|\le|a_p|^2+|a_{p'}|^2$, so the off-diagonal part is at most $\sum_p|a_p|^2$ times the number of $p'\ne p$ in $(0,Y]$ with $p'\equiv p\bmod2m$. This number is at most $\frac p{2m}+\frac{Y-p}{2m}=\frac Y{2m}$. Second bound: for fixed $p$, the companions $p'>p$ satisfy
+\[
+ \sum_{k\ge1,\,p+2mk\le Y}(p+2mk)^{-1/2}\le\frac1{2m}\int_p^Yt^{-1/2}\,dt=\frac{\sqrt Y-\sqrt p}m .
+\]
+Count both orders, and put $\omega=\theta_2L-\log p$. The off-diagonal part is at most
+\[
+ \frac2m\sum_p\frac{\sqrt Y-\sqrt p}{\sqrt p}=\frac Ym\sum_p\frac1p\Phi(\omega),\qquad\Phi(\omega)=2(e^{-\omega/2}-e^{-\omega}).
+\]
+The function $\Phi$ has maximum $\frac12$ and interval superlevel sets. So by Lemma~\ref{lem:cake} the sum over $p$ is at most $\frac12D_1+\int_{\theta_1}^{\theta_2}\Phi((\theta_2-u)L)\,du/u$. Use $\frac1u\le\frac1c+(\frac1{\theta_1}-\frac1c)\ind_{u<c}$, $\int_0^\infty\Phi=2$ and $\int_X^\infty\Phi\le4e^{-X/2}$. The integral is at most $\frac2L[\frac1c+2(\frac1{\theta_1}-\frac1c)e^{-(\theta_2-c)L/2}]$, which decreases in $L$.
+\end{proof}
+
+\emph{The fee.} Throughout this switched-sieve calculation $q_0=1$, and the outer modulus $m$ is a squarefree product of eligible sieve primes, all at most $N^d$. The primes dividing a head conductor $v$ are also at most $N^d$. Since $d<b$, the primes $r$ and $s$ in the $(b,t_3']$ window exceed every prime factor of $mv$. Fix a box and a band $(l,w]$. Let $t_3'=t_l+\frac1{50}$ be the right end of the window $h_l$. Let $(\mathcal H,\mathcal C)$ and $(\mathcal H',\mathcal C')$ be the numbers of Lemma~\ref{lem:moment} for $(l,w]$ and $(b,t_3']$. Let $m$ be an outer modulus with $\log m=\xi_0L$ and $\xi_0\le\xi\le\frac12$, and let $\eta$ be a primitive character modulo a head conductor $v$. For $\psi$ modulo $m$ let $\chi=(\psi\eta)^*$. At fixed $\tau$, Lemma~\ref{lem:moment} with coefficients $\eta(q)q^{-1/2-i\tau}$ bounds the mean square over $\psi$ of $\sum_q\psi\eta(q)q^{-1/2-i\tau}$. Now $\mathcal A_\chi(\tau)$ differs from this sum only at primes $q$ that divide $m$ but not the conductor of $\psi$. The head primes are at most $z$, so they are never such $q$. There are at most $\log m/(lL)\le\xi/l$ such $q$, and each contributes at most $e^{-lL/2}$ in absolute value. By Minkowski's inequality in $\psi$,
+\[
+ \Big(\frac1{\varphi(m)}\sum_\psi|\mathcal A_\chi(\tau)|^2\Big)^{1/2}\le\mathcal Q:=\sqrt{\mathcal H}+\frac\xi le^{-lL/2}+\sqrt{\mathcal C}\,\frac{e^{wL/2}}{m^{1/2}} .
+\]
+The primes of $\mathcal B_\chi$ are larger than all prime factors of $mv$. So the mean square of $\mathcal B_\chi(\tau)$ is at most $\mathcal R^2$ with $\mathcal R:=\sqrt{\mathcal H'}+\sqrt{\mathcal C'}\,e^{t_3'L/2}m^{-1/2}$. Put $Y=\log m+\log v\ge\log f$, where $f$ is the conductor of $\chi$. For nonprincipal $\chi$ we use Lemma~\ref{lem:env} in one of two ways. In the first way we bound both factors $\mathcal B_\chi$ pointwise. In the second we bound one factor pointwise and keep the other one in the Cauchy--Schwarz inequality. For this choice, cf.~\cite[\S\S1.5--1.6]{LSB}. In both cases we may add the principal character to the mean squares. Let $J_1(Y)$ and $J_2(Y)$ be the bounds
+\[
+ J_1(Y)=g_0m_0+g_1(m_1+m_0Y),\qquad J_2(Y)=g_0^2m_0+2g_0g_1(m_1+m_0Y)+g_1^2(m_2+2m_1Y+m_0Y^2)
+\]
+for the integrals of the envelope and of its square against $|K_0|\,d\tau/2\pi$. From (\ref{eq:sep}) and Lemma~\ref{lem:mellin}, the contribution of the band to $M^{-1}\sum_\psi|T(\psi\eta)-\delta(\psi\eta)M|$ is at most
+\begin{equation}\label{eq:swfee}
+ \frac{6L}P\,e^{-L/2}\varphi(m)\min\big\{\mathcal Q\,J_2(Y),\ \mathcal Q\,\mathcal R\,J_1(Y)\big\}.
+\end{equation}
+By Lemma~\ref{lem:complete}(i) the principal character contributes $0$ to this quantity. Now use $\varphi(m)\le m$ and expand. Both products become sums of nonnegative coefficients times $Lm^\varkappa e^{-\varkappa'L}$ times a polynomial of degree at most two in $Y$. Here $\varkappa\in\{1,\frac12,0\}$. So the bounds do not decrease when $m$ is replaced by $e^{\xi L}$. The resulting exponentials are $e^{-kL}$ with
+\[
+ k\in\big\{\tfrac12-\xi,\ \tfrac12(1-w-\xi)\big\}\quad\text{and}\quad k\in\big\{\tfrac12-\xi,\ \tfrac12(1-w-\xi),\ \tfrac12(1-t_3'-\xi),\ \tfrac12(1-w-t_3')\big\}
+\]
+for the two products. Let $n$ be the total degree in $L$ when $Y=\xi L+\log v$ is inserted, including the factor $L$ in front. It is $3$ for the first product and $2$ for the second. Each term is $e^{-kL}$ times a polynomial of degree at most $n$ in $L$ with nonnegative coefficients. If $kA\ge n$, it decreases on $[A,H]$ and is evaluated at $A$. Otherwise the polynomial is evaluated at $H$, and the exponential at $A$ if $k>0$ is certified, else at $H$. The factor $\frac\xi le^{-lL/2}$ in $\mathcal Q$ is evaluated at $A$.
+
+For each band and each of the two products, we sum over the head, multiply by $|C_v|/V$ and use the moments $B_0,B_1,B_2$ of (\ref{eq:Cv}). So the fee is a nonnegative combination of these moments. We take the minimum of the two products \emph{after} this sum, separately for each band. This is allowed because each of them bounds the whole contribution of the band. Finally we add the two bands. This gives the switched fees that the head bounds of Section~\ref{sec:boxes} use. Together with Corollary~\ref{cor:box} they prove the bound for $U^S$ in (\ref{eq:swcharge}).
+
+\subsection{Matching the two losses}\label{sec:match}
+Put $e_\pm=\Delta_\pm(a\lambda)$, and recall $\tau_N=\sum_{z<p\le N^d,\,p\mid N}g_p$ and $c_0=(1-1/(e^{a\lambda}-1))^{-1}$. Put
+\[
+ \mathcal S_0=\frac{c_0}4\,\max_{\text{boxes}}\big(P(1+U^S)\big)\cdot\frac ad\,e^{e_--\Delta_-(d\lambda)},\qquad
+ \tau_{\max}=\frac1{a(e^{a\lambda}-1)} .
+\]
+
+\begin{proposition}\label{prop:sw}
+Assume GRH. Suppose that, as the script checks,
+\begin{equation}\label{eq:half}
+ \mathcal S_0\,c_0\,\exp(e_+-e_-+c_0\tau_{\max})<\tfrac12 .
+\end{equation}
+Then for every even $N$ with $L\in[\lambda,\Lambda]$, the sum of the switched subtractions, including the one for primes $n\le N^d$, is at most
+\[
+ \frac N6\,\Vc_N(z)\Big[\mathcal S+\tfrac12\big(\Delta(aL)+\tau_N\big)\Big],\qquad
+ \mathcal S=\mathcal S_0-\frac{e_-}2+6\lambda\,\frac{a\lambda\,\Omega(a\lambda)}{u_0}\,e^{-2(1-d)\lambda}.
+\]
+\end{proposition}
+
+\begin{proof}
+The last term of $\mathcal S$ pays for the primes $n\le N^d$. Indeed $1/\Vc_N(z)\le aL\,\Omega(a\lambda)/u_0$, and $L^2e^{-2(1-d)L}$ decreases because $(1-d)\lambda>1$. For the primes $n>N^d$ use (\ref{eq:swcharge}). Let $z<p\le N^d$. Then
+\[
+ -\log(1-g_p)=\log\Big(1+\frac1{p-2}\Big)\ge\frac1{p-1}>\frac1p .
+\]
+Over all primes this gives
+\[
+ \prod_{z<p\le N^d}(1-g_p)\le\exp\Big(-\sum_{z<p\le N^d}\frac1p\Big)=\frac ad\,e^{\Delta(aL)-\Delta(dL)} .
+\]
+Leaving out the primes that divide $N$ multiplies the product by $\prod(1-g_p)^{-1}$ over them. Since $-\log(1-g_p)\le g_p/(1-g_p)\le c_0g_p$, this factor is at most $e^{c_0\tau_N}$. At most $1/a$ primes $p>N^a$ divide $N$. Each has $g_p\le1/(z-1)\le1/(e^{a\lambda}-1)$, so $\tau_N\le\tau_{\max}$. With $x_1=\Delta(aL)-e_-\ge0$ and $\Delta(dL)\ge\Delta_-(d\lambda)$, the main charge is at most $\mathcal S_0e^{Y_0}$, where $Y_0=x_1+c_0\tau_N$. Since $c_0\ge1$,
+\[
+ 0\le Y_0\le c_0(x_1+\tau_N)\qquad\text{and}\qquad Y_0\le e_+-e_-+c_0\tau_{\max}=:Y_{\max}.
+\]
+By the mean value theorem and (\ref{eq:half}),
+\[
+ \mathcal S_0e^{Y_0}-\mathcal S_0\le\mathcal S_0Y_0e^{Y_{\max}}\le\mathcal S_0c_0e^{Y_{\max}}(x_1+\tau_N)\le\tfrac12(x_1+\tau_N)=\tfrac12(\Delta(aL)+\tau_N)-\tfrac12e_- .\qedhere
+\]
+\end{proof}
+
+\begin{proposition}\label{prop:rows}
+Assume GRH. In each row of Table~\ref{tab:rows} we have $\mu=1-\mathcal O-\mathcal S>0$, with at least the printed value. For every even $N$ with $L$ in the row, the sum of $(\log p)W_0(p/N)$ over the primes $p$ for which $N-p$ is a prime or a product of two distinct primes is at least $\mu\frac N6\Vc_N(z)$. The number of these primes is at least $\frac23\mu N\Vc_N(z)/L$.
+\end{proposition}
+
+\begin{proof}
+The weight of each $m$ in the ordinary sum is at most $1$. We subtract the bound of Proposition~\ref{prop:sw} from that of Proposition~\ref{prop:ord}. The terms $\pm\frac12(\Delta(aL)+\tau_N)$ cancel exactly, for the same $L$ and the same $N$. So $\mathcal O$ and $\mathcal S$ may be attained at different values of $L$. By Section~\ref{sec:rowsord}, the remaining mass, which is at least $\mu\frac N6\Vc_N(z)$, comes from primes $p$ for which $m=N-p>1$ is squarefree and has at most two prime factors. This is the first claim, because each such mass has weight at most $1$. For the second claim use $(\log p)W_0(p/N)\le L/4$. The driver certifies $\mu$ in each row (Section~\ref{sec:cert}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:impl}]
+The seven rows cover the closed interval $[42.83,200]$, including all common endpoints. Proposition~\ref{prop:rows} gives (1). Proposition~\ref{prop:low} covers $[200,468.438103]$ and gives (2). Proposition~\ref{prop:high} covers $[468.438103,\infty)$. With Section~\ref{sec:concl} it gives (3), and Table~\ref{tab:high} gives $K(4600)=K_6(4600)>0.0532$. All these bounds are positive, so in every case a representation exists.
+\end{proof}
+
+\section{Certification}\label{sec:cert}
+
+The ancillary directory \texttt{anc/} contains all scripts, their recorded output, the checksums and the script \texttt{run\_all.sh}. This script runs every certificate and exits with nonzero status if any check fails. The scripts use python-flint~0.9.0. They work with exact integers and rationals for the finite sieve data, with Arb real and complex balls (144--288 bits, and 400 bits for one mesh comparison) for transcendental quantities, and with integer upward rounding for the deviation recursions. Every inequality is an \texttt{assert} on integers, rationals or balls. An assertion on balls holds only if it holds for all points of the balls. Comparisons of balls also choose between two branches of the code. In that case both branches are valid, or an undecided comparison selects the conservative one. Since assertions are part of the certificate, \texttt{run\_all.sh} refuses a Python that skips them (option \texttt{-O}). So do all the P11 modules used for the seven rows (the files \texttt{p11\_uniform\_*.py}). The scripts for Section~\ref{sec:high} have no such guard of their own, so they must be run without \texttt{-O}, as \texttt{run\_all.sh} does. The integrals in~(\ref{eq:O}) and in $E_P$ use certified Arb quadrature with analytic branch checks. The files are:
+\begin{itemize}
+\item \texttt{p8\_weights.py}: recursion, head certificate ($16$ subsets, $65$ checks), and the prime enumeration below $10^8$;
+\item \texttt{p8\_density.py}: the smooth-modulus table (\ref{eq:Dj});
+\item \texttt{p8\_certificate.py}: Section~\ref{sec:high}, Table~\ref{tab:high}, and the bisection for the endpoint;
+\item \texttt{p8\_crosscheck.py}: separate quadratures of~(\ref{eq:O}) and of the triple convolution;
+\item \texttt{p12\_weights.py}, \texttt{p12\_checks.py}, \texttt{p12\_triples.py}, \texttt{p12\_certificate.py}: Section~\ref{sec:low};
+\item \texttt{check\_revision.py}: the values in Lemma~\ref{lem:H}, the input ranges of Section~\ref{sec:inputs}, the tail factor in Lemma~\ref{lem:hyp}, constants of Appendices~\ref{app:contour} and~\ref{app:windows}, the entries of Table~\ref{tab:high}, and a trace of the slab sweeps of Section~\ref{sec:low} that tests the hypotheses of Lemma~\ref{lem:slab} at every call;
+\item \texttt{p11\_uniform\_certificate.py}: the driver of the seven rows, with the row table;
+\item \texttt{p11\_uniform\_profile.py}: boxes, the terms of Proposition~\ref{prop:ord}, and the final columns;
+\item \texttt{p11\_uniform\_sieve.py}: head bounds, the ordinary fee, and slab sweeps;
+\item \texttt{p11\_uniform\_primes.py}: the bounds of Section~\ref{sec:harm};
+\item \texttt{p11\_uniform\_triples.py}: the triple mass, the envelopes and the switched fee;
+\item \texttt{p11\_uniform\_checks.py}, \texttt{codex\_kernel.py}: the constants in Lemma~\ref{lem:smooth}(c) and (d), the bound $200$ for log conductors, (\ref{eq:speed}), and consistency checks on finite examples.
+\end{itemize}
+The driver checks that the rows start at $4283/100$, end at $200$ and join at the same rational numbers, and that $\log(4\cdot10^{18})>42.83$. It runs every row with its own target. Each target is positive and at most $10^{-9}$ below the certified margin. The function \texttt{certify} in \texttt{p11\_uniform\_profile.py} always runs the checks of the constants first. It rejects floating-point inputs and grid sizes that are not integers. The optional package Numba speeds up the sweeps. Without it, the same integer recursion runs in Python.
+
+Some scripts also evaluate finite examples. These are consistency checks; the general statements are proved in the text. On a desktop computer the complete run takes about a minute and a half with Numba, and about two minutes without it. The file \texttt{CLAIMS.md} maps every number in this paper to the output line, assertion or source behind it, and \texttt{anc/SHA256SUMS} contains the checksums. The ancillary files were not used to check the proofs of the cited theorems of Section~\ref{sec:inputs}, the Goldbach verification~\cite{OHP}, or the Lean proof of GRH. The checks of the latter are described in Section~\ref{sec:grh}.
+
+\subsection*{AI statement}
+This work used Anthropic's Claude and OpenAI's models (Codex, GPT models and ChatGPT). They were used to search the literature, to draft, review and cross-check the arguments, and to write the certificate scripts and this text. The cited Lean proof of GRH was also made with Claude, according to its announcement~\cite{Alp} and the READMEs of~\cite{Sernau,Community}. The numerical certificates are the ancillary scripts described above.
+
+\appendix
+\section{Slab domination}\label{app:slab}
+
+This appendix proves that the sweeps of Sections~\ref{sec:low} and~\ref{sec:rows} bound the deviations in (\ref{eq:dev}).
+
+\subsection{Notation}\label{sec:slabnot}
+Let $G$ be an even positive integer, let $J\ge1$ be an integer, and put $r=1+1/J$. Let the head contain exactly the odd primes up to $p_h$, where $p_h\ge43$ is prime. Put $X_h=u_0/\Wc(p_h)$, so that $s_h(L)=X_h/L$ is the coordinate at the end of the head. A state with outer modulus $m$ has index at most $i$ if $\log m\le iL/G$. The stored indices are $0\le i\le G/2$. Indices $i>G/2$ correspond to the region in which only the zero lower bound is used. There we put $A(i)=1$ and $U(i)=\infty$.
+
+Let $x_0<x_1<\dots<x_K$ be the mesh of the sweep, with $x_{k+1}/x_k\le r$. Let $j_0\le j_1\le\cdots$ be integers with $j_k\ge Gx_{k+1}/0.9982$. Write $(U_k,A_k)$ for the arrays at the start of slab $k$, after any head entry, and $(U_k^+,A_k^+)$ for the arrays after its update. The update satisfies, for $0\le i\le G/2$,
+\begin{equation}\label{eq:up}
+ U_k^+(i)\ge rU_k(i)+(r-1)A_k^+(i+j_k),\qquad
+ A_k^+(i)\ge\min\{1,\,rA_k(i)+(r-1)U_k^+(i+j_k)\}.
+\end{equation}
+If $k+1$ is not the start of a head entry, the next arrays are $(U_k^+,A_k^+)$. Otherwise they are the componentwise maximum of $(U_k^+,A_k^+)$ and the entered head arrays. The initial arrays are the componentwise maximum of $0$ and the first head arrays.
+
+\subsection{The lemma}
+\begin{lemma}\label{lem:slab}
+Let $K\ge1$, let $L>0$, let $N=e^L$ be an even integer, and let the sieve cutoff be at least $p_h$. Assume the following.
+\begin{enumerate}
+\item[(i)] Head arrays and initial arrays are nondecreasing in $i$, and satisfy $U\ge0$ and $0\le A\le1$. Each rounding of (\ref{eq:up}) is an upward rounding of each increment on a fixed grid that contains $1$, followed by the minimum with $1$ for $A$.
+\item[(ii)] $x_0\le s_h(L)\le x_K$. If $x_k\le s_h(L)<x_{k+1}$, or if $k=K-1$ and $s_h(L)=x_K$, then the deviations of every state at the end of the head for this $N$, with index at most $i$, are bounded by $(U_k(i),A_k(i))$.
+\item[(iii)] The coordinate at the end of the sieve is at most $x_K$, and (\ref{eq:speed}) holds for all primes $p>p_h$ that are used.
+\end{enumerate}
+Then at the end of every prefix that contains the head, the deviations of every state with index at most $i\le G/2$ are bounded by $U_{K-1}^+(i)$ and $A_{K-1}^+(i)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: monotonicity.} We claim that all arrays are nondecreasing in $i$, satisfy $U\ge0$ and $0\le A\le1$, and do not decrease during the sweep. Assume this for $(U_k,A_k)$. The update is computed from the top index down. For $i+j_k>G/2$ it uses $A=1$ in the first line, and the second line gives $A_k^+(i)=1$. For all $i$, $U_k^+(i)$ is a fixed nondecreasing function of $U_k(i)$ and $A_k^+(i+j_k)$, and $A_k^+(i)$ is one of $A_k(i)$ and $U_k^+(i+j_k)$. This remains true after upward rounding. Descending induction on $i$ now shows $U_k^+(i)\le U_k^+(i+1)$ and $A_k^+(i)\le A_k^+(i+1)$. The increments are nonnegative, and $A_k(i)\le1$, so clipping cannot push $A$ below its old value. Componentwise maxima preserve all these properties.
+
+\emph{Step 2: interpolation inside a slab.} For $x_k\le s\le x_{k+1}$ put
+\[
+ \mathcal U_k(s,i)=\frac s{x_k}U_k(i)+\Big(\frac s{x_k}-1\Big)A_k^+(i+j_k),\qquad
+ \mathcal A_k(s,i)=\min\Big\{1,\frac s{x_k}A_k(i)+\Big(\frac s{x_k}-1\Big)U_k^+(i+j_k)\Big\},
+\]
+with $0\cdot\infty=0$. By Step~1 both functions are nondecreasing in $s$ and in $i$. By (\ref{eq:up}) and $x_{k+1}/x_k\le r$,
+\begin{equation}\label{eq:ends}
+ \mathcal U_k(s,i)\le U_k^+(i),\qquad\mathcal A_k(s,i)\le A_k^+(i)\qquad(x_k\le s\le x_{k+1}).
+\end{equation}
+Let $(\mathcal U,\mathcal A)(s,i)$ equal $(\mathcal U_k,\mathcal A_k)(s,i)$ for $x_k\le s<x_{k+1}$, and $(U_{K-1}^+,A_{K-1}^+)(i)$ for $s=x_K$. Its value at $x_{k+1}$ is at least its limit from the left. Hence it is nondecreasing in $s$ on $[x_0,x_K]$.
+
+\emph{Step 3: splitting a jump.} For $q\ge1$ and $v\ge0$ let
+\[
+ T_{q,v}(y)=qy+(q-1)v,\qquad\overline T_{q,v}(y)=\min\{1,T_{q,v}(y)\}.
+\]
+Both are nondecreasing in $y\ge0$ and in $v$. Clearly $T_{q',v}\circ T_{q,v}=T_{q'q,v}$. We also have $\overline T_{q',v}\circ\overline T_{q,v}=\overline T_{q'q,v}$ on $[0,1]$. This is clear if $T_{q,v}(y)<1$. If $T_{q,v}(y)\ge1$, the left side is $\overline T_{q',v}(1)=1$. The right side is also $1$, since $T_{q'q,v}(y)\ge T_{q,v}(y)\ge1$.
+
+For $x_k\le\sigma\le\tau\le x_{k+1}$ the same identities give
+\begin{equation}\label{eq:semi}
+ \mathcal U_k(\tau,i)=T_{\tau/\sigma,\,A_k^+(i+j_k)}\big(\mathcal U_k(\sigma,i)\big),\qquad
+ \mathcal A_k(\tau,i)=\overline T_{\tau/\sigma,\,U_k^+(i+j_k)}\big(\mathcal A_k(\sigma,i)\big).
+\end{equation}
+If $i+j_k>G/2$ and $\sigma<\tau$, the second value is $1$ on both sides.
+
+Now let a jump go from $s$ in $[x_h,x_{h+1})$ to $s'=Rs\le x_K$, where $R>1$. Fix an index $i$, and put $v=\mathcal A(s,i+j_h)$ and $w=\mathcal U(s,i+j_h)$. Split $[s,s']$ at the mesh points. Suppose a piece $[\sigma,\tau]$ lies in slab $k\ge h$. Then $j_k\ge j_h$. By (\ref{eq:ends}) and Step~1,
+\[
+ v\le A_h^+(i+j_h)\le A_k^+(i+j_k),\qquad w\le U_h^+(i+j_h)\le U_k^+(i+j_k).
+\]
+So by (\ref{eq:semi}) the limit of $\mathcal U(\cdot,i)$ at $\tau$ from the left is at least $T_{\tau/\sigma,v}(\mathcal U(\sigma,i))$. Crossing the mesh point $\tau$ can only increase $\mathcal U$. The same holds for $\mathcal A$, with $\overline T_{\tau/\sigma,w}$. Composing over the pieces, whose ratios multiply to $R$, we get
+\begin{equation}\label{eq:jump}
+\begin{aligned}
+ \mathcal U(s',i)&\ge R\,\mathcal U(s,i)+(R-1)\,\mathcal A(s,i+j_h),\\
+ \mathcal A(s',i)&\ge\min\{1,R\,\mathcal A(s,i)+(R-1)\,\mathcal U(s,i+j_h)\}.
+\end{aligned}
+\end{equation}
+
+\emph{Step 4: induction over primes.} We show that $(\mathcal U,\mathcal A)(s,i)$ bounds the deviations at the end of each prefix with coordinate $s$. At the end of the head, $s=s_h(L)$. Then (ii) gives this with the arrays at the start of the corresponding slab, and monotonicity in $s$ gives it at $s_h(L)$. Suppose it holds before a prime $p>p_h$ with coordinate $s\in[x_h,x_{h+1})$. The next coordinate is $s'=R_ps\le x_K$. If $p\mid N$, the deviations do not change, and monotonicity in $s$ suffices. Otherwise consider a state $m$ of index at most $i$. By (\ref{eq:speed}),
+\[
+ \frac{G\log(mp)}L\le i+\frac{Gs}{0.9982}\le i+j_h .
+\]
+So the child state $mp$, on the old prefix and at the old coordinate $s$, has index at most $i+j_h$. If $\log(mp)>L/2$, then $i+j_h>G/2$. In this case the values $l_{mp}=1$ and $u_{mp}=\infty$ are covered by our convention. Now (\ref{eq:dev}) and (\ref{eq:jump}) with $R=R_p$ give the claim at $s'$. Finally, (iii) and (\ref{eq:ends}) bound the values at every coordinate up to $x_K$ by $(U_{K-1}^+,A_{K-1}^+)$.
+\end{proof}
+
+\subsection{One box, without a monotonicity hypothesis}
+In Section~\ref{sec:rows} each box has its own head, which is entered once, at the start of the sweep. Its arrays need not be nondecreasing in $i$.
+
+\begin{corollary}\label{cor:box}
+Let $[A,H]$ be a box, and let $G$ and $J$ be as above. Let $(U_0,A_0)$ be arrays on $0\le i\le G/2$ with $U_0\ge0$ and $0\le A_0\le1$, whose entries are multiples of the unit of the integer grid. They need not be monotone. Fix a class of outer moduli that is closed under multiplication by new sieve primes; all states below have their moduli in this class. Suppose that for every $L\in[A,H]$, every even integer $N=e^L$ and every set of deleted head primes, $(U_0(i),A_0(i))$ bounds the deviations of every state at the end of the head with index at most $i$. Let $x_0\le X_h/H$, and let the mesh, the shifts and the rounding be as in Section~\ref{sec:slabnot} and Lemma~\ref{lem:slab}(i), with no further head entries. Suppose that $x_K$ is at least the coordinate at the sieve cutoff for every $L\in[A,H]$ (if $K=0$, strictly larger), and that (\ref{eq:speed}) holds for all primes $p>p_h$ that are used. Let $(U^+,A^+)$ be the arrays at the end of the sweep. If $K=0$, they are $(U_0,A_0)$.
+
+Then for every $L\in[A,H]$, $(U^+(i),A^+(i))$ bounds the deviations at the cutoff of every state with index at most $i$. This also holds if the cutoff is smaller than $p_h$.
+\end{corollary}
+
+\begin{proof}
+Put $U_0^*(i)=\min_{k\ge i}U_0(k)$ and $A_0^*(i)=\min_{k\ge i}A_0(k)$, with $i\le k\le G/2$. A state with index at most $i$ also has index at most $k$ for every $k\ge i$. So $(U_0^*(i),A_0^*(i))$ still bounds its deviations at the end of the head. These arrays are nondecreasing in $i$, they satisfy $U_0^*\ge0$ and $0\le A_0^*\le1$, and they are at most $(U_0,A_0)$ at every index.
+
+The update of a slab is order-preserving: if two pairs of input arrays satisfy $(U,A)\le(U',A')$ at every index, their output arrays satisfy the same inequality. This follows by descending induction on $i$. Each output entry is a nondecreasing function of two entries: the input entry at $i$, and the already updated entry at $i+j_k$ of the other array. Upward rounding, the minimum with $1$, and the boundary convention beyond $G/2$ are all monotone. Therefore the sweep that starts at $(U_0,A_0)$ ends with arrays that are at least the arrays $(U^{*+},A^{*+})$ at the end of the sweep that starts at $(U_0^*,A_0^*)$.
+
+\emph{The cutoff is at least $p_h$.} Here the coordinate at the cutoff is at least $s_h(L)$, because the coordinate does not decrease at any prime. Hence
+\begin{equation}\label{eq:startend}
+ x_0\le\frac{X_h}H\le\frac{X_h}L=s_h(L)\le x_K .
+\end{equation}
+If $K=0$, this contradicts the assumption that $x_0=x_K$ is strictly larger than the coordinate at the cutoff. So $K\ge1$. We apply Lemma~\ref{lem:slab} to the sweep of $(U_0^*,A_0^*)$. Its hypothesis (i) holds by the first paragraph, and (iii) is assumed. For (ii), let $k$ be the index that belongs to $s_h(L)$. The head arrays were entered at $x_0\le x_k$. By Step~1 of the proof of Lemma~\ref{lem:slab}, the arrays do not decrease during the sweep. So the arrays at the start of slab $k$ are at least $(U_0^*,A_0^*)$, which bound the deviations at the end of the head. Thus entering the head arrays before the actual coordinate is conservative. Lemma~\ref{lem:slab} bounds the deviations at the cutoff by $(U^{*+},A^{*+})\le(U^+,A^+)$. The mesh may extend beyond the coordinate at the cutoff. This is also conservative, because the arrays do not decrease.
+
+\emph{The cutoff is smaller than $p_h$.} We treat the head primes above the cutoff as deleted. By assumption $(U_0,A_0)$ also bounds the deviations for this set of deleted primes. These are the deviations at the cutoff. By Step~1, $(U_0^*,A_0^*)\le(U^{*+},A^{*+})\le(U^+,A^+)$. Since $(U_0^*,A_0^*)$ bounds the deviations as well, the claim follows.
+\end{proof}
+
+In the code, $(U_0,A_0)$ are the arrays of Section~\ref{sec:boxes}. The class in Corollary~\ref{cor:box} consists of the moduli $q_0m_0$ with $q_0=1$, or of those where $q_0$ is $q$ or $q^2$ for a prime $q>z$. The arrays are valid for every set of deleted head primes, for two reasons. Each single-prime step only increases the stored bounds. Every other witness has fees and model gaps that do not increase under deletion (Lemma~\ref{lem:moments}(iv), and the maxima over all deletions in the raw-cap options).
+
+\subsection{Comparison with the code for Section~\ref{sec:rows}}
+The function \texttt{update} (or its compiled version \texttt{transport}) in \texttt{p11\_uniform\_sieve.py} computes (\ref{eq:up}) with integers in units of $2^{-33}$, as described for \texttt{step} in the next subsection. An index beyond $G/2$ gives the lower child the value $2^{33}$ and sets $A(i)=2^{33}$. The compiled version uses signed 64-bit integers. Before each slab it checks that all entries are at most $2^{60}$ and that the denominator is at most $2^{30}$. So no intermediate result overflows. If an entry is too large at the start, the code uses the exact Python version; if this happens during the sweep, the run stops. Without the compiler only the Python version runs. The driver tests the two versions against each other on an example. We also ran all seven rows with the Python version alone, and all printed columns agree.
+
+The function \texttt{anchored} uses the following numbers for one box.
+\begin{itemize}
+\item The start is $u_0/(\Wc(p_h)H)$, rounded down. Each new mesh point is the old one times $1+1/J$, rounded down. So the ratio of neighbouring points is at most $1+1/J$.
+\item The shift is $Gx_{k+1}/0.9982$, rounded up to an integer. These shifts are nondecreasing in $k$.
+\item The sweep continues while its point is at most $\theta\,\Omega(\theta A)$, rounded up. So the last point is larger than the coordinate at the cutoff, also if no slab is needed.
+\item In the ordinary case there are slabs only if the head consists of all $80$ primes. Otherwise the head already contains every prime up to $N^a$, and Corollary~\ref{cor:box} is not needed.
+\end{itemize}
+
+\subsection{Comparison with the code for Section~\ref{sec:low}}\label{sec:code12}
+Here $G=8000$, $J=1024$, $p_h=43$ and $X_h=u_0/\Wc(43)=u_0/W(47)$, and the $L$-range is $[200,\Lambda]$ with $\Lambda=468.438103$. The functions named here are in \texttt{p12\_weights.py}. We compare each hypothesis of Lemma~\ref{lem:slab}, and each step of its proof, with the code.
+
+\emph{Order and child indices.} \texttt{step} reads $u=U(i)$ and $l=A(i)$ before it writes either of them. With \texttt{implicit=True} it runs from index $4000$ down to $0$ and uses a positive shift. So the entries at $i+j$ are already updated, as in (\ref{eq:up}). With \texttt{implicit=False} it runs from index $0$ up, so the entries at $i+j$ are still the old ones. This form is used only for the single primes $17\le p\le43$, with $R_p-1=1/(p-2)$. The child-index shift is then $\lceil8000\log p/\lambda\rceil$, which is valid for all $L\ge\lambda$.
+
+\emph{Rounding and the boundary.} Deviations are integers in units of $2^{-38}$, and $1$ is the integer $2^{38}$. With $D=1024$ (or $D=p-2$), the new value of $U(i)$ is $u+\lceil(u+\text{child})/D\rceil\ge(1+1/D)u+\text{child}/D$. The formula for $A(i)$ is the same, followed by the minimum with $2^{38}$. If $i+j\ge4001$, the code takes the lower child to be $2^{38}$ and sets $A(i)=2^{38}$, as in our convention.
+
+\emph{Mesh and shift.} The start $x_0$ is rounded down. Each new mesh point is $x_{k+1}=(x_kr)$ rounded down, so $x_{k+1}/x_k\le r$. The shift is $8000x_{k+1}/0.9982$ rounded up, that is, at least $j_k$. A larger shift is allowed, because the proof uses only a nondecreasing sequence of integers that are at least $8000x_{k+1}/0.9982$. The code's shifts have these properties. The sweep stops at the first mesh point that is at least $\theta/(1-e(200\theta))$, rounded up, for the cutoff $x=N^\theta$ with $\theta=0.094$ or $0.17$. By (\ref{eq:W}), $0.74130/(LW(x))\le\theta/(1-e(\theta L))\le\theta/(1-e(200\theta))$, which gives (iii).
+
+\emph{Head arrays.} Let a head entry have the left end $\lambda$. Its arrays must be valid for all $L\in[\lambda,\Lambda]$, all deletions, and all states of index at most $i$. The fee at index $\xi$ is evaluated as in Section~\ref{sec:low}. Its logarithmic derivative in $L$ is at most $-(1/2-\xi)+n/L$, so it decreases when $(1/2-\xi)\lambda\ge n$. The quantity put into the polynomial is $\xi\lambda$ at first and $\xi\Lambda$ after the switch. It does not decrease as $\xi$ increases, and neither does the factor $e^{-(1/2-\xi)\lambda}$. So each fee array is nondecreasing in $i$. Adding a fixed model excess, taking minima over witnesses, taking the minimum of $A$ with $1$, and applying \texttt{step} for a single prime all preserve this property and the bounds $U\ge0$ and $0\le A\le1$. Each minimum chooses between valid witnesses for the same sign. A deleted prime is also covered, because the step for a single prime does not decrease the old arrays, and the fee of an exact head increases with the number and the product of its primes. This proves (i).
+
+\emph{Head entry.} A head entry is considered at slabs $k=0,24,48,\dots$ as long as $x_k$ is at most $X_h/200$ rounded up. There the code computes an upward rounding $\zeta$ of $x_kr^{24}$ and uses
+\[
+ \lambda=\max\{200,\ X_h/\zeta\text{ rounded down}\}.
+\]
+Since the mesh is rounded down at each step, $x_{k+1},\dots,x_{k+24}\le x_kr^{24}\le\zeta$. Now let $L\in[200,\Lambda]$. Since $x_0\le X_h/\Lambda\le s_h(L)\le X_h/200<x_K$, there is a unique $k\in24\mathbb Z$ with $x_k\le s_h(L)<x_{k+24}$ (or $s_h(L)<x_K$ in the last group). This $k$ passes the test, because $x_k\le s_h(L)\le X_h/200$. Moreover $L=X_h/s_h(L)>X_h/\zeta$, so $L\ge\lambda$. The arrays entered at $x_k$ are therefore valid for this $L$. The code enters them by a componentwise maximum before the update of slab $k$. By Step~1, later updates only increase them. Entering them at $x_k$, before the actual coordinate $s_h(L)$, is therefore conservative. This proves (ii). Each of the two sweeps has $37$ head entries.
+
+\emph{Final use.} The ordinary sum uses the final arrays at index $0$ and at the next index above $8000\log q/L$ for each outer prime $q$. The switched sum uses the final array at index $0$. This is what Lemma~\ref{lem:slab} bounds. Besides these arguments, \texttt{check\_revision.py} runs the unmodified \texttt{table} for both sweeps and tests every call. It tests that all arrays are nondecreasing and lie in the stated ranges. It tests the exact integer form of (\ref{eq:up}) at every index, and it tests the shifts and that $x_{k+1}\le rx_k$. It also tests that each slab input is at least the preceding output and every head array entered there, and that the head entries cover all $L\in[200,\Lambda]$.
+
+\section{Contour bounds: proof of Lemma~\ref{lem:smooth}}\label{app:contour}
+
+Let $\chi$ be primitive of conductor $f_0$ and parity $\kappa\in\{0,1\}$, with $\kappa=0$ for $f_0=1$, where $L(s,\chi)=\zeta(s)$. Let $\psi_0=\Gamma'/\Gamma$. For (\ref{eq:logsum}), cf.~\cite[\S1.5, after (10)]{LSB}. For Binet's formula in this form, cf.~\cite[(2.3)]{LS} and~\cite[\S1.12]{LSB}. For the Hadamard formula and part~(b), cf.~\cite[(2.2)--(2.5)]{LS} and~\cite[\S1.9, (16); \S1.18, (30)]{LSB}. The contour-remainder bound is derived below.
+
+\subsection{Heights of the horizontal edges}
+The zeros of $L(s,\chi)$ need not be symmetric about the real axis when $\chi$ is not real. One height must therefore avoid the zeros near both horizontal edges. It is also not enough to avoid the ordinates themselves; we need a lower bound for the distance.
+
+\begin{lemma}\label{lem:heights}
+Let $\chi$ be primitive of conductor $f_0$. Assume GRH. For every integer $n\ge2$ there is a $T_n\in[n,n+1]$ such that, for the ordinate $\gamma$ of every nontrivial zero of $L(s,\chi)$,
+\[
+ \min\{|T_n-\gamma|,\,|T_n+\gamma|\}\gg\frac1{\log(f_0(n+2))} .
+\]
+For these $T_n$ we have $L'/L(s,\chi)\ll\log^2(f_0(n+2))$, uniformly for $-\frac12\le\Re s\le2$ and $\Im s=\pm T_n$. The implied constants are absolute.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal Z=\{\gamma\}\cup\{-\gamma\}$ be the union of the ordinates and their negatives. The number of zeros with $|\gamma|\in[n-1,n+2]$, counted with multiplicity on both sides of the real axis, is $\ll\log(f_0(n+2))$. So $\mathcal Z\cap[n-1,n+2]$ has at most $k\ll\log(f_0(n+2))$ elements. Remove from $[n,n+1]$ the open interval of radius $1/(4k+4)$ around each of them. The removed set has total length at most $2k/(4k+4)<1$, so there is a point $T_n$ that remains. It has distance at least $1/(4k+4)$ from each element of $\mathcal Z\cap[n-1,n+2]$, and distance at least $1$ from all other elements of $\mathcal Z$. This proves the first claim.
+
+For $-\frac12\le\Re s\le2$ and $\Im s=\pm T_n$, the local formula~\cite[Prop.~5.7]{IK} states that
+\[
+ \frac{L'}L(s,\chi)=\sum_{|s-\rho|<1}\frac1{s-\rho}+O(\log(f_0(n+2))) .
+\]
+The finitely many other terms of that formula (a pole at $s=1$, or a zero at $s=0$) are $O(1)$ here. Each term of the sum has absolute value at most $1/|\Im s-\gamma|\ll\log(f_0(n+2))$, and there are $\ll\log(f_0(n+2))$ terms.
+\end{proof}
+
+\subsection{The logarithmic derivative on \texorpdfstring{$\Re s=-1/2$}{Re s=-1/2}}
+The functional equation~\cite[25.15]{DLMF}, in its completed form, gives
+\begin{equation}\label{eq:fe}
+ \frac{L'}L(s,\chi)=-\frac{L'}L(1-s,\overline\chi)-\log\frac{f_0}\pi-\frac12\psi_0\Big(\frac{s+\kappa}2\Big)-\frac12\psi_0\Big(\frac{1-s+\kappa}2\Big).
+\end{equation}
+The same formula holds for $\zeta$ with $f_0=1$ and $\kappa=0$. Let $s=-\tfrac12+iv$. We bound the four terms.
+\begin{itemize}
+\item For real $\sigma>1$ the function $(\log t)t^{-\sigma}$ first increases and then decreases on $[1,\infty)$. So the sum of its values at integers is at most its integral plus its maximum:
+\begin{equation}\label{eq:logsum}
+ \sum_{n\ge1}\frac{\log n}{n^\sigma}\le\frac1{(\sigma-1)^2}+\frac1{e\sigma},\qquad
+ -\frac{\zeta'}\zeta(\sigma)\le(\sigma-1)\Big(\frac1{(\sigma-1)^2}+\frac1{e\sigma}\Big).
+\end{equation}
+The second bound uses $\zeta(\sigma)\ge1/(\sigma-1)$. At $\sigma=3/2$ it gives $|L'/L(1-s,\overline\chi)|\le-\zeta'/\zeta(3/2)<2.13$.
+\item $|\log(f_0/\pi)|\le\log f_0+\log\pi$.
+\item By Binet's formula~\cite[5.9.13]{DLMF}, for $\Re w>0$,
+\[
+ \psi_0(w)=\log w-\frac1{2w}-\int_0^\infty\Big(\frac12-\frac1t+\frac1{e^t-1}\Big)e^{-tw}\,dt .
+\]
+The bracket lies in $[0,t/12]$. Hence
+\begin{equation}\label{eq:binet}
+ |\psi_0(w)-\log w|\le\frac1{2\Re w}+\frac1{12(\Re w)^2},\qquad
+ \Re\psi_0(w)\le\log|w|+\frac1{12(\Re w)^2}.
+\end{equation}
+The argument $(s+\kappa)/2$ has real part $\pm\tfrac14$. One application of $\psi_0(w)=\psi_0(w+1)-1/w$ costs at most $4$ and leaves an argument of real part at least $\tfrac34$.
+\item The argument $(1-s+\kappa)/2$ also has real part at least $\tfrac34$. Both resulting arguments satisfy $\tfrac34\le\Re w\le\tfrac54$ and $|\Im w|=|v|/2$. So $\tfrac34\le|w|\le4+|v|$ and $|\log w|\le\log(4+|v|)+\pi/2$. By (\ref{eq:binet}), each of the two values is at most $\log(4+|v|)+\pi/2+0.815$ in absolute value.
+\end{itemize}
+The two digamma terms together contribute at most $2+\log(4+|v|)+\pi/2+0.815$. Adding the four bounds gives
+\begin{equation}\label{eq:line}
+ \Big|\frac{L'}L(-\tfrac12+iv,\chi)\Big|\le\log f_0+\log(4+|v|)+7.7\le\log f_0+2\log(4+|v|)+20 .
+\end{equation}
+We use the second, weaker form. We have
+\begin{equation}\label{eq:lineint}
+ \frac1{2\pi}\int_{-\infty}^\infty\frac{dv}{v^2+1/4}=1,\qquad
+ \frac1{2\pi}\int_{-\infty}^\infty\frac{2\log(4+|v|)}{v^2+1/4}\,dv\le2\log5+\frac2\pi .
+\end{equation}
+For the second bound use $\log(4+|v|)\le\log5+\log^+|v|$. Then use $1/(v^2+\frac14)\le v^{-2}$ for $|v|\ge1$, and $\int_1^\infty v^{-2}\log v\,dv=1$. Since $20+2\log5+2/\pi<23.86$, (\ref{eq:line}) and (\ref{eq:lineint}) give
+\begin{equation}\label{eq:25}
+ \frac1{2\pi}\int_{-\infty}^\infty\Big|\frac{L'}L(-\tfrac12+iv,\chi)\Big|\frac{dv}{v^2+1/4}\le\log f_0+25 .
+\end{equation}
+
+\subsection{The sum over zeros}
+For real $\sigma>1$, taking real parts in the Hadamard formula for the completed function~\cite[\S2]{LLS} (the constant cancels against $\sum_\rho\Re\rho^{-1}$) gives
+\begin{equation}\label{eq:had}
+ \sum_\rho\Re\frac1{\sigma-\rho}=\frac12\log\frac{f_0}\pi+\frac12\psi_0\Big(\frac{\sigma+\kappa}2\Big)+\Re\frac{L'}L(\sigma,\chi)+\delta_\chi\Big(\frac1\sigma+\frac1{\sigma-1}\Big).
+\end{equation}
+Let $\rho=\tfrac12+i\gamma$, $\alpha>0$ and $\sigma=\tfrac12+\alpha$. Then $\Re(\sigma-\rho)^{-1}=\alpha/(\alpha^2+\gamma^2)$. We use $\psi_0(x)\le\log x$ for real $x>0$.
+
+\subsection{Part (a)}
+Let $K(s)=(N^s-N^{s/2})/(s(s+1))$. By Mellin inversion,
+\[
+ \sum_n\Lambda(n)\chi(n)w(n)=\frac1{2\pi i}\int_{(2)}-\frac{L'}L(s,\chi)K(s)\,ds .
+\]
+Shift the line to $\Re s=-\tfrac12$, with horizontal edges at heights $\pm T_n$. Here $T_n$ are the heights of Lemma~\ref{lem:heights}. Since $L'/L=O(\log^2(f_0(T_n+2)))$ on both edges, and $K(s)=O_N(T_n^{-2})$ there, the horizontal integrals tend to $0$.
+
+We collect the residues.
+\begin{itemize}
+\item The pole at $s=1$, present only for $\delta_\chi=1$, gives $(N-\sqrt N)/2$.
+\item At $s=0$ the kernel is regular with $K(0)=\tfrac12\log N=L/2$. A trivial zero at $0$ exists only for even nonprincipal $\chi$. It is simple and costs at most $L/2$.
+\item The points $s=-1,-2,\dots$ are not crossed.
+\item The zero $\rho=\tfrac12+i\gamma$ contributes at most $(\sqrt N+N^{1/4})/|\rho(\rho+1)|$.
+\end{itemize}
+Moreover
+\[
+ |\rho(\rho+1)|^2=(\gamma^2+\tfrac14)(\gamma^2+\tfrac94)\ge(\gamma^2+\tfrac34)^2 .
+\]
+Take $\alpha=\sqrt3/2$. Then $\sum_\rho|\rho(\rho+1)|^{-1}\le\alpha^{-1}\sum_\rho\Re(\sigma-\rho)^{-1}$. By (\ref{eq:had}) and (\ref{eq:logsum}) the right side is at most
+\[
+ \frac{\log f_0}{\sqrt3}+\frac1\alpha\Big\{\frac12\log\frac{\sigma+1}{2\pi}+(\sigma-1)\Big(\frac1{(\sigma-1)^2}+\frac1{e\sigma}\Big)+\frac1\sigma+\frac1{\sigma-1}\Big\}\le\frac{\log f_0}{\sqrt3}+8 .
+\]
+The logarithm in the braces is negative. The script checks both facts. On the new line $|s(s+1)|=v^2+\tfrac14$ and $|N^s-N^{s/2}|\le N^{-1/2}+N^{-1/4}\le2N^{-1/4}$. By (\ref{eq:25}) the line integral is at most $2N^{-1/4}(\log f_0+25)$. This proves (a).
+
+\subsection{Part (b)}
+The Mellin transform of $W_0$ is $1/((s+1)(s+2))$, so the kernel is $N^s/((s+1)(s+2))$. Shift to $\Re s=-\frac12$ as in (a), with the same heights $T_n$. The horizontal integrals are $O_{N,f_0}(T_n^{-2}\log^2(T_n+2))$ and tend to $0$. The pole at $1$ gives $N/6$. At $s=0$ the kernel equals $\tfrac12$, so a trivial zero there costs at most $\tfrac12$. The zero $\rho$ costs at most $\sqrt N/|(\rho+1)(\rho+2)|$. Together the zeros cost at most $\sqrt NZ(\chi)$. On the new line
+\[
+ |(s+1)(s+2)|^2=(v^2+\tfrac14)(v^2+\tfrac94)\ge(v^2+\tfrac14)^2,\qquad|N^s|=N^{-1/2}.
+\]
+By (\ref{eq:25}) the line integral is at most $(\log f_0+25)N^{-1/2}$. This proves the first claim. For the bound on $Z(\chi)$, we have
+\[
+ |(\rho+1)(\rho+2)|^2=(\gamma^2+\tfrac94)(\gamma^2+\tfrac{25}4)\ge(\gamma^2+\tfrac{15}4)^2 .
+\]
+Take $\alpha=1.93$. Since $\alpha^2<\tfrac{15}4$, we get $Z(\chi)\le\alpha^{-1}\sum_\rho\Re(\sigma-\rho)^{-1}$. In (\ref{eq:had}) the coefficient of $\log f_0$ is $\frac12$. Division by $\alpha$ gives $1/(2\alpha)<0.26$. For nonprincipal $\chi$, the remaining terms divided by $\alpha$ are at most
+\[
+ \frac1\alpha\Big\{\frac12\log\frac{\sigma+1}{2\pi}+\frac1{(\sigma-1)^2}+\frac1{e\sigma}\Big\}<0.5 .
+\]
+This uses (\ref{eq:logsum}) and $\zeta(\sigma)\ge1$. For the principal character $\zeta'/\zeta(\sigma)<0$, and the remaining terms are at most
+\[
+ \frac1\alpha\Big\{\frac12\log\frac\sigma{2\pi}+\frac1\sigma+\frac1{\sigma-1}\Big\}<0.5 .
+\]
+The script checks both inequalities.
+
+\subsection{Part (c): three resolvents}\label{sec:three}
+Put $X=\gamma^2+\frac{17}4$. Then $|(\rho+1)(\rho+2)|^2=(X-2)(X+2)=X^2-4$. By the inequality between the geometric and the arithmetic mean,
+\[
+ \frac1{\sqrt{X^2-4}}=\sqrt{\frac1X\cdot\frac X{X^2-4}}\le\frac1{2X}+\frac12\cdot\frac X{X^2-4}=\frac1{2X}+\frac14\Big(\frac1{X-2}+\frac1{X+2}\Big).
+\]
+Hence
+\begin{equation}\label{eq:three}
+ \frac1{|(\rho+1)(\rho+2)|}\le\sum_{i=1}^3\frac{w_i}{\alpha_i^2+\gamma^2},\qquad
+ (\alpha_i)=\Big(\frac32,\frac{\sqrt{17}}2,\frac52\Big),\quad(w_i)=\Big(\frac14,\frac12,\frac14\Big).
+\end{equation}
+Put $\sigma_i=\frac12+\alpha_i>1$. By (\ref{eq:had}),
+\begin{equation}\label{eq:Z3}
+ Z(\chi)\le\sum_{i=1}^3\frac{w_i}{\alpha_i}\Big\{\frac12\log\frac{f_0}\pi+\frac12\psi_0\Big(\frac{\sigma_i+\kappa}2\Big)+\Re\frac{L'}L(\sigma_i,\chi)+\delta_\chi\Big(\frac1{\sigma_i}+\frac1{\sigma_i-1}\Big)\Big\}.
+\end{equation}
+For every $i$ we have $\sigma_i(\sigma_i-1)=\alpha_i^2-\frac14$ and $2\sigma_i-1=2\alpha_i$. So the pole terms of a principal character are
+\[
+ \sum_i\frac{2w_i}{\alpha_i^2-1/4}=\frac14+\frac14+\frac1{12}=\frac7{12}.
+\]
+The coefficient of $\log f_0$ is $\sum_iw_i/(2\alpha_i)<0.254602$. Since $\psi_0$ increases on $(0,\infty)$, we may take $\kappa=1$ for an upper bound. Let $\sigma>1$, $r=p^{-\sigma}$ and $|\xi|\le r$. Then
+\[
+ \Re\frac{-\xi}{1-\xi}=1-\Re\frac1{1-\xi}\le1-\frac1{1+r}=\frac r{1+r}=\frac r{1-r}-\frac{2r^2}{1-r^2}.
+\]
+Use this for $\xi=\chi(p)p^{-\sigma}$ and sum over $p$ with weight $\log p$. This gives
+\[
+ \Re\frac{L'}L(\sigma,\chi)\le-\frac{\zeta'}\zeta(\sigma)+2\frac{\zeta'}\zeta(2\sigma).
+\]
+With $\kappa=1$ and this bound, the constant in (\ref{eq:Z3}) is below $-0.09378$. The scripts check this and the two other constants with Arb. This proves (c).
+
+\subsection{Part (d): averaging over the twists}\label{sec:twist}
+The following argument, for $q$ and for $q^2$ with $q\ge59$, follows~\cite[(2.4), p.~5; pp.~6--7]{LS}; see (B4). The three-resolvent bound (\ref{eq:Z3}) and the resulting constants are different.
+
+Let $q\ge59$ be prime, $e\in\{1,2\}$, and let $\chi'$ be primitive with conductor $f'$ coprime to $q$. For each $\psi$ modulo $q^e$, the primitive character $(\psi\chi')^*=\psi^*\chi'$ has conductor $\operatorname{cond}(\psi)f'\le q^ef'$. Apply (\ref{eq:Z3}) to each of these $\varphi(q^e)$ characters, and average over $\psi$. The four terms give the following.
+
+\emph{Conductor.} The average of $\frac12\log(f_0/\pi)$ is at most $\frac12\log(q^ef'/\pi)$.
+
+\emph{Parity.} Exactly half of the characters modulo the odd number $q^e$ are even, so exactly half of the products are even. The duplication formula $\psi_0(2w)=\frac12\psi_0(w)+\frac12\psi_0(w+\frac12)+\log2$, with $w=\sigma/2$, gives
+\[
+ \frac14\Big\{\psi_0\Big(\frac\sigma2\Big)+\psi_0\Big(\frac{\sigma+1}2\Big)\Big\}-\frac12\log\pi=\frac12(\psi_0(\sigma)-\log2\pi)
+\]
+for the average of the digamma terms, including $-\frac12\log\pi$.
+
+\emph{Euler terms.} The average of $\Re L'/L$ is $-\Re\sum_n\Lambda(n)\chi'(n)n^{-\sigma}\,\mathcal A(n)$, where $\mathcal A(n)$ is the average of $\psi^*(n)$ over $\psi$. If $q\nmid n$, then $\psi^*(n)=\psi(n)$. So $\mathcal A(n)$ is $1$ if $n\equiv1\bmod q^e$, and $0$ otherwise. If $n=q^k$ with $k\ge1$, then $\psi^*(n)\neq0$ only for the principal $\psi$, so $\mathcal A(n)=1/\varphi(q^e)\le1/(q-1)$. Each $n>1$ with $n\equiv1\bmod q^e$ is one of the numbers $1+kq$, $k\ge1$. All $\sigma_i$ are at least $2$. The function $t\mapsto(\log t)t^{-\sigma}$ decreases for $t\ge q$, because $\log q\ge\log59>1/\sigma$. Hence the average of $\Re L'/L$ is at most
+\begin{align*}
+ &\sum_{k\ge1}\frac{\log(kq)}{(kq)^\sigma}+\frac1{q-1}\sum_{k\ge1}\frac{\log q}{q^{k\sigma}}
+ \le\frac{\log q}{q^\sigma}+\frac1q\int_q^\infty\frac{\log t}{t^\sigma}\,dt+\frac{\log q}{(q-1)(q^\sigma-1)}\\
+ &\qquad=q^{-\sigma}\Big[\log q\Big(1+\frac1{\sigma-1}\Big)+\frac1{(\sigma-1)^2}\Big]+\frac{\log q}{(q-1)(q^\sigma-1)}=:\mathcal D_q(\sigma).
+\end{align*}
+Both terms of $\mathcal D_q(\sigma)$ decrease in $q\ge59$: the functions $q^{-\sigma}$, $q^{-\sigma}\log q$, $\log q/(q-1)$ and $1/(q^\sigma-1)$ decrease there. So $\mathcal D_q\le\mathcal D_{59}$.
+
+\emph{Pole.} The product $\psi\chi'$ is principal only if both factors are principal, because their conductors are coprime. So there is at most one principal product, and only if $f'=1$. It contributes $\frac7{12}/\varphi(q^e)$ to the average.
+
+Altogether the average of $Z((\psi\chi')^*)$ is at most
+\[
+ 0.254602\log(q^ef')+\sum_{i=1}^3\frac{w_i}{\alpha_i}\Big\{\frac12(\psi_0(\sigma_i)-\log2\pi)+\mathcal D_{59}(\sigma_i)\Big\}+\frac7{12}\cdot\frac{\ind_{f'=1}}{\varphi(q^e)} .
+\]
+The script checks that the sum over $i$ is less than $-0.29718$. This proves (d), and with it Lemma~\ref{lem:smooth}.\qed
+
+\section{Prime windows and the proof of Lemma~\ref{lem:triple}}\label{app:windows}
+
+\subsection{A compact explicit formula}\label{sec:compact}
+For this formula and its contour shift, cf.~\cite[(2.11), p.~13]{LS} and~\cite[\S1.5, (8)]{LSB}. We prove the version used here.
+
+A \emph{log trapezoid} with corners $0<t_0<t_1\le t_2<t_3$ is the continuous function $h_0:\mathbb R\to[0,1]$ that equals $0$ outside $[t_0,t_3]$, equals $1$ on $[t_1,t_2]$, and is linear on $[t_0,t_1]$ and $[t_2,t_3]$. Put
+\[
+ H_0(v)=h_0(v)/v,\qquad\widehat H_0(\omega)=\int H_0(v)e^{i\omega v}\,dv .
+\]
+Then $H_0'$ has bounded variation.
+
+\begin{lemma}\label{lem:compact}
+Assume GRH. Let $\chi$ be primitive and nonprincipal, of parity $\kappa$, and let $t$ be real. Then, with absolute convergence,
+\[
+ \sum_n\Lambda(n)\chi(n)n^{-1/2-it}H_0(\log n)=-\sum_\gamma\widehat H_0(\gamma-t)-\sum_{n\ge0}\int H_0(v)e^{-(\kappa+2n+\frac12+it)v}\,dv ,
+\]
+where $\frac12+i\gamma$ runs over the nontrivial zeros. The second sum, over the trivial zeros, has absolute value at most $Ie^{-t_0/2}/(1-e^{-2t_0})$ with $I=\int H_0$. The terms with $n=p$ on the left are $h_0(\log p)\chi(p)p^{-1/2-it}$.
+\end{lemma}
+
+\begin{proof}
+Let $f$ be the conductor, and put $\mathcal J=\operatorname{TV}(H_0')$ and
+\[
+ \Phi(s)=\int_{t_0}^{t_3}H_0(v)e^{(s-1/2-it)v}\,dv .
+\]
+This function is entire. For $\omega=s-\tfrac12-it\ne0$, two integrations by parts give $|\Phi(s)|\le\mathcal J|\omega|^{-2}\max(e^{t_0\Re\omega},e^{t_3\Re\omega})$. Mellin inversion gives
+\[
+ \sum_n\Lambda(n)\chi(n)n^{-1/2-it}H_0(\log n)=\frac1{2\pi i}\int_{(2)}-\frac{L'}L(s,\chi)\Phi(s)\,ds .
+\]
+Shift the line to $\Re s=-(\kappa+2n+1)$ for an integer $n\ge0$, with horizontal edges at the heights $\pm T_k$ of Lemma~\ref{lem:heights}, and let $k\to\infty$ first. For $-\frac12\le\Re s\le2$ use that lemma. For $\Re s<-\frac12$ use (\ref{eq:fe}), in which $L'/L(1-s,\overline\chi)$ is bounded, and the reflection formula $\psi_0(w)=\psi_0(1-w)-\pi\cot(\pi w)$. The cotangent is bounded at large height. Since $\Phi(s)=O(T_k^{-2})$ for fixed $n$, the horizontal integrals tend to $0$. On the line $\Re s=-(\kappa+2n+1)$, the number $\Re((s+\kappa)/2)$ is a half-integer, so the cotangent is bounded there as well. So $L'/L=O(\log(f(|s|+2)))$ on this line. The integral over it is $O_{f,t}(e^{-t_0(\kappa+2n+3/2)}\log(n+3))$ and tends to $0$ as $n\to\infty$. The residues are the terms in the formula, because $\Phi(\frac12+i\gamma)=\widehat H_0(\gamma-t)$. There is no pole at $s=1$. The bound for the trivial zeros follows from $|e^{-(\kappa+2n+\frac12+it)v}|\le e^{-(2n+\frac12)t_0}$ on the support. For $n=p$ we have $\Lambda(p)H_0(\log p)=h_0(\log p)$.
+\end{proof}
+
+\subsection{The mass}
+The transfer of the prime measures one after the other, the normalized exponential form of the weight with its bound $4/27$, and the use of the increasing kernel follow~\cite[pp.~10--11]{LS}; see (B3).
+
+Put $l=a-1/1000$ and $h=b-1/1000$. Since $W_0\ge0$ and $L\ge200$, replace the three windows by the larger functions $\ind_{u\ge l}$, $\ind_{v\ge h}$ and $\ind_{w\ge h}$ of the exponents $u,v,w$. Give each prime $p$ the mass $1/p$. With $t=qrs/N$, the integrand is then $Nt^2(1-t)\le4N/27$ for $t\le1$, and $0$ for $t>1$. In each coordinate its superlevel sets are intervals. By Lemmas~\ref{lem:LN} and~\ref{lem:cake}, replacing the measures for $r$ and $s$ by $dv/v$ and $dw/w$ costs at most the following, in units $N/(6L)$:
+\[
+ 6L\cdot\tfrac4{27}\cdot4e(hL)m_qm_r,\qquad m_q=\log(1/l)+2e(lL),\quad m_r=\log(1/h)+2e(hL).
+\]
+The density of $v+w$ is now $K(x)=2\log((x-h)/h)/x$ for $x\ge2h$, and $0$ for $x<2h$. It increases up to $1-l$, because $\log((1-l-h)/h)<1$. At fixed $u$, put $t=e^{-\tau}$. In the same units the remaining integral is
+\[
+ 6\int_0^\infty(e^{-2\tau}-e^{-3\tau})K(1-u-\tau/L)\,d\tau .
+\]
+It is nonincreasing in $u$ and at most $K(1-l)$, since $6\int_0^\infty(e^{-2\tau}-e^{-3\tau})\,d\tau=1$. So replacing the measure for $q$ costs at most $2e(lL)K(1-l)$. The continuous integral is then at most $\int_l^{1-2h}K(1-u)\,du/u$. All these bounds are nonincreasing in $L\ge200$. A left upper sum with $8{,}192$ parts and exact logarithmic widths gives $1.084746175$, and the costs of all replacements add up to less than $0.000490245$. The sum is below $1.086$, so $T<M$.
+
+\subsection{Logarithmic trapezoids and the variation bound}
+Counting the corner jumps and the smooth pieces in the total variation follows~\cite[(9)]{LSB}. We use different ramp lengths and the combined bound (\ref{eq:Hhat}).
+
+Fix one window, with plateau $[P,Q]=[l_0L,l_1L]$. Let $A=P-\tfrac15$ and $B=Q+1$, so that $[A,B]$ is its support. Define the logarithmic trapezoid $h_0:\mathbb R\to[0,1]$ by
+\[
+ h_0(v)=\begin{cases}5(v-A),&A\le v\le P,\\1,&P\le v\le Q,\\B-v,&Q\le v\le B,\\0,&\text{otherwise,}\end{cases}
+\qquad H_0(v)=\frac{h_0(v)}v .
+\]
+So the prime $p$ has the window weight $h_0(\log p)$. As a distribution on $\mathbb R$,
+\[
+ H_0''=\frac{h_0''}v-\frac{2h_0'}{v^2}+\frac{2h_0}{v^3},\qquad h_0''=5\delta_A-5\delta_P-\delta_Q+\delta_B .
+\]
+The first term has total variation at most $(5+5+1+1)/A=12/A$. The second has total variation at most $4/A^2$, since $\int|h_0'|=2$. The third has total variation at most $\int_A^\infty2v^{-3}\,dv=1/A^2$. This counts the jumps of $H_0'$ at all four corners, including those at the endpoints $A$ and $B$. Hence
+\begin{equation}\label{eq:J}
+ \int_{\mathbb R}|H_0|\le I:=\log\frac BA,\qquad\operatorname{TV}(H_0')\le J:=\frac{12}A+\frac5{A^2}.
+\end{equation}
+Integrating by parts twice gives $|\widehat H_0(\omega)|\le\min(I,J/\omega^2)$, so
+\begin{equation}\label{eq:Hhat}
+ |\widehat H_0(\omega)|\le\frac{I+J}{1+\omega^2}.
+\end{equation}
+Both $I$ and $J$ decrease in $L$, so we bound them by their values at $L=200$.
+
+\subsection{The prime sums}
+For the zero count and the charges for trivial zeros and prime squares, cf.~\cite[(2.10), pp.~13--14]{LS} and~\cite[\S1.5, (10); \S1.12, (25)]{LSB}.
+
+Let $\chi$ be primitive and nonprincipal of conductor $f$ and parity $\kappa$, and let $t$ be real. We apply Lemma~\ref{lem:compact} with the corners $A,P,Q,B$, and bound its terms.
+\begin{itemize}
+\item \emph{Nontrivial zeros.} We have to bound $\sum_\gamma|\widehat H_0(\gamma-t)|$. Apply the analogue of (\ref{eq:had}) at the complex point $\tfrac32+it$, with $\Re\psi_0\le\log|w|+1/(12(\Re w)^2)$ from (\ref{eq:binet}). Here $\Re w\ge\tfrac34$ and $|w|\le4+|t|$. As in the first item of Appendix~\ref{app:contour}, $|L'/L(\tfrac32+it,\chi)|\le4+1/(1.5e)$. Dropping the term $-\tfrac12\log\pi<0$, we get
+\[
+ \sum_\gamma\frac1{1+(\gamma-t)^2}\le\tfrac12(\nu+\log(4+|t|))+4+\frac1{1.5e}+\frac1{24(3/4)^2}<\tfrac12(\nu+\log(4+|t|))+6 .
+\]
+With (\ref{eq:Hhat}), the zeros contribute at most $\frac{I+J}2(\nu+\log(4+|t|)+12)$.
+\item \emph{Trivial zeros.} They contribute at most $Ie^{-A/2}/(1-e^{-2A})$.
+\item \emph{Prime powers.} The term for $p^k$ has absolute value at most $p^{-k/2}/k$, since $\log p\cdot H_0(k\log p)\le1/k$. It vanishes unless $A\le k\log p\le B$. For $k=2$, Lemma~\ref{lem:LN} gives at most $\frac12(I+2e(A/2))$; here $A/2>8$. For $k\ge3$ the total is at most
+\[
+ \frac13\sum_{n\ge2}\frac{n^{-3/2}}{1-n^{-1/2}}\le\frac2{3(1-2^{-1/2})},
+\]
+since $\sum_{n\ge2}n^{-3/2}\le\int_1^\infty t^{-3/2}\,dt=2$.
+\end{itemize}
+The remaining terms are those with $n=p$, and they equal $h_0(\log p)\chi(p)p^{-1/2-it}$. The script checks that the total is at most
+\[
+ c\,(\nu+\log(4+|t|)+19),
+\]
+with $c=0.98$ for $q$ and $c=0.37$ for $r$ and $s$.
+
+\subsection{Separation of the three sums}
+For the separation, cf.~\cite[\S2.3, p.~12]{LS} and~\cite[\S1.5, pp.~6--7]{LSB}; for the split of the integral at $|t|=1$, cf.~\cite[\S\S1.5--1.6]{LSB}.
+
+The Mellin transform of $W_0$ at $\tfrac12+it$ has absolute value at most $1/(t^2+\tfrac{15}4)$, by the inequality for the zeros in Lemma~\ref{lem:smooth}(b). Mellin inversion on this line writes the twisted triple sum as $\frac1{2\pi}\int N^{1/2+it}(\cdots)\,dt$, where the integrand contains the three prime sums with the same $\chi$ and $t$. Let $c_0=\nu+19+\log5$. For $|t|\le1$ use $1/(t^2+\tfrac{15}4)\le\tfrac4{15}$ and $\log(4+|t|)\le\log5$. For $|t|>1$ use $1/t^2$ and $\log(4+|t|)\le\log5+\log|t|$, together with $\int_1^\infty t^{-2}(\log t)^k\,dt=k!$. The result is at most
+\[
+ \sqrt N\,\frac{0.98\cdot0.37^2}\pi\Big(\frac{19}{15}c_0^3+3c_0^2+6c_0+6\Big)\le0.055\sqrt N(\nu+22)^3 .
+\]
+The script checks the last inequality coefficient by coefficient in $\nu\ge0$. Dividing by $M=1.086N/(6L)$ and using $6\cdot468.438103\cdot0.055/1.086<143$ gives the stated fee. This completes the proof of Lemma~\ref{lem:triple}.\qed
+
+\enlargethispage{2\baselineskip}
+\begin{thebibliography}{99}
+
+\bibitem{Alp} L.~Alp\"oge (with Claude), untitled remark announcing a Lean proof of the Riemann hypothesis and of the generalized Riemann hypothesis, 20 November 2026, \url{https://alpo.ge/remark.pdf}. Date from the PDF metadata; author from the READMEs of~\cite{Sernau,Community}.
+
+\bibitem{AnthropicRZ} Anthropic, \emph{Claude has improved on a longstanding lower bound for the fraction of zeros of the Riemann zeta function that satisfy the Riemann hypothesis}, web page on an earlier result, 10 August 2026, \url{https://www.anthropic.com/research/riemann-zeta}.
+
+\bibitem{BJS} M.~Bordignon, D.~R.~Johnston and V.~Starichkova, \emph{An explicit version of Chen's theorem and the linear sieve}, Int.\ J.\ Number Theory \textbf{21} (2025), no.~10, 2497--2572, doi:10.1142/S1793042125501192; arXiv:2207.09452v6.
+
+\bibitem{BS} M.~Bordignon and V.~Starichkova, \emph{An explicit version of Chen's theorem assuming the Generalized Riemann Hypothesis}, arXiv:2211.08844 (2022).
+
+\bibitem{BSj} M.~Bordignon and V.~Starichkova, \emph{An explicit version of Chen's theorem assuming the Generalized Riemann Hypothesis}, Ramanujan J.\ \textbf{64} (2024), no.~4, 1213--1242, doi:10.1007/s11139-024-00866-x.
+
+\bibitem{Brady} Z.~E.~Brady, \emph{Sieves and iteration rules}, PhD thesis, Stanford University, 2017.
+
+\bibitem{Buthe} J.~B\"uthe, \emph{An analytic method for bounding $\psi(x)$}, Math.\ Comp.\ \textbf{87} (2018), no.~312, 1991--2009, doi:10.1090/mcom/3264. Equations are numbered as in arXiv:1511.02032.
+
+\bibitem{Chen} J.~R.~Chen, \emph{On the representation of a larger even integer as the sum of a prime and the product of at most two primes}, Sci.\ Sinica \textbf{16} (1973), 157--176.
+
+\bibitem{Community} Lean community, \emph{riemann-hypothesis}, GitHub repository \url{https://github.com/leanprover-community/riemann-hypothesis}, commit \texttt{9ddcda64e7f405eff4b09da041e7e8f4585011a8} (2026).
+
+\bibitem{DLMF} \emph{NIST Digital Library of Mathematical Functions}, \S\S5.9, 25.15, \url{https://dlmf.nist.gov}.
+
+\bibitem{EP} A.-M.~Ernvall-Hytönen and N.~Palojärvi, \emph{Explicit bound for the number of primes in arithmetic progressions assuming the Generalized Riemann Hypothesis}, Math.\ Comp.\ \textbf{91} (2022), 1317--1365.
+
+\bibitem{FI} J.~Friedlander and H.~Iwaniec, \emph{Opera de Cribro}, AMS Colloquium Publications \textbf{57}, 2010.
+
+\bibitem{Halberstam} H.~Halberstam, \emph{A proof of Chen's theorem}, Astérisque \textbf{24--25} (1975), 281--293.
+
+\bibitem{Hildebrand} A.~Hildebrand, \emph{On the number of positive integers $\le x$ and free of prime factors $>y$}, J.\ Number Theory \textbf{22} (1986), no.~3, 289--307, doi:10.1016/0022-314X(86)90013-2.
+
+\bibitem{Hubbard} S.~Hubbard, \emph{A lower explicit threshold for Chen's theorem under GRH}, Hexagon preprint 2610.00560v4 (2026), \url{https://hexagonmath.org/2610.00560v4}.
+
+\bibitem{IK} H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, AMS Colloquium Publications \textbf{53}, 2004.
+
+\bibitem{ILR} H.~Iwaniec, J.~van de Lune and H.~J.~J.~te Riele, \emph{The limits of Buchstab's iteration sieve}, Indag.\ Math.\ (Proc.) \textbf{83} (1980), no.~4, 409--417, doi:10.1016/1385-7258(80)90041-4. Sections as in the preprint ZW 129/79, \url{https://ir.cwi.nl/pub/6814}.
+
+\bibitem{LLS} Y.~Lamzouri, X.~Li and K.~Soundararajan, \emph{Conditional bounds for the least quadratic non-residue and related problems}, Math.\ Comp.\ \textbf{84} (2015), 2391--2412; arXiv:1309.3595.
+
+\bibitem{Lee} E.~S.~Lee, \emph{The prime number theorem for primes in arithmetic progressions at large values}, Q.\ J.\ Math.\ \textbf{74} (2023), no.~4, 1505--1533, doi:10.1093/qmath/haad031. Results are numbered as in arXiv:2301.13457v2.
+
+\bibitem{LN} E.~S.~Lee and P.~Nosal, \emph{Sharper bounds for the error in the prime number theorem assuming the Riemann Hypothesis}, arXiv:2312.05628v4.
+
+\bibitem{LS} N.~Z.~Li and Z.~Shen (Our Proof Project), \emph{The global $1+2$ Goldbach conjecture}, 2026, file \texttt{Global\_1\_2.pdf} in the repository \url{https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture}, commit \texttt{d5de7d8279fa276736c7}\allowbreak\texttt{413eae9557bd59670378}. All section, equation and page references are to this file. Their README and cell list are cited at the same commit.
+
+\bibitem{LSB} N.~Z.~Li and Z.~Shen, \emph{Section 4: analytic bounds for the computer-assisted sieve}, files \texttt{analytic-bounds.tex} and \texttt{analytic-bounds.pdf} in the folder \texttt{section-4/} of the repository of~\cite{LS}, at the same commit.
+
+\bibitem{LSZ} N.~Z.~Li and Z.~Shen (Our Proof Project), \emph{The global $1+2$ Goldbach conjecture}, Zenodo record 24603388, 27 November 2026, doi:10.5281/zenodo.24603388. Its PDF is not byte-identical to the file in~\cite{LS}.
+
+\bibitem{LP} J.~D.~Lichtman and C.~Pomerance, \emph{Explicit estimates for the distribution of numbers free of large prime factors}, J.\ Number Theory \textbf{183} (2018), 1--23, doi:10.1016/j.jnt.2017.08.039.
+
+\bibitem{LiebLoss} E.~H.~Lieb and M.~Loss, \emph{Analysis}, 2nd ed., Grad.\ Stud.\ Math.\ \textbf{14}, Amer.\ Math.\ Soc., 2001.
+
+\bibitem{OHP} T.~Oliveira e Silva, S.~Herzog and S.~Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot10^{18}$}, Math.\ Comp.\ \textbf{83} (2014), no.~288, 2033--2060, doi:10.1090/S0025-5718-2013-02787-1.
+
+\bibitem{Schoenfeld} L.~Schoenfeld, \emph{Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$.\ II}, Math.\ Comp.\ \textbf{30} (1976), 337--360.
+
+\bibitem{Sernau} L.~Sernau, \emph{grh-lean: GRH for Dirichlet $L$-functions, in Lean 4}, GitHub repository \url{https://github.com/lsernau/grh-lean}, commit \texttt{72fead102f663d5c7a407964a13dc0cf9d977207} (2026).
+
+\bibitem{Yamada} T.~Yamada, \emph{Explicit Chen's theorem}, arXiv:1511.03409 (2015).
+
+\bibitem{Yu200} Y.~Yu, \emph{Chen's Goldbach $1+2$ under GRH for $\log N\ge200$ via a deterministic-weight inequality}, preprint, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.24639668}{doi:10.5281/zenodo.24639668} (all versions).
+
+\end{thebibliography}
+
+\end{document}
