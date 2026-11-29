@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 PARTIAL RESULT
 Assuming Dirichlet GRH, we independently certify the prime-plus-squarefree-almost-prime conclusion for every even N with 58 ≤ log N ≤ 60. Two closed intervals replace 154 archived cells.
 The middle range outside [58,60], the complete all-even audit, and an unconditional improvement remain open.

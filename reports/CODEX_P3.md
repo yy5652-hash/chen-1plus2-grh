@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 VERIFIED under RH for the switched principal term on all 2,020 closed cells, including complementary smoothing.
 All 10,680 candidate rows pass. The least headroom below a printed principal bound is 0.00025120671472 on [4923/64, 1231/16] at θ = 0.390.
 The minimum net margin is 0.00121916323599 on [261/4, 4177/64]. It uses the recorded ordinary budget, switched character remainder and small-prime endpoint. The all-even theorem remains outside this certificate.

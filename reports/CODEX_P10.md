@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 NOVELTY AND LITERATURE REVIEW COMPLETE — INDEPENDENT PROOF PARTIAL  
 No new range is certified in P10. The public manuscript already contains the equal-cutoff convolution and the primewise Rosser-label deficit underlying two of our estimates.  
 For P6 and Round 2 alone, the remaining STEP 1 intervals in L = log N are [42.83,58) and (60,827.473721).

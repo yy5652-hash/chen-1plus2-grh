@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 PARTIAL
 Assuming Dirichlet GRH, one explicit lower bound proves the squarefree Chen conclusion for every even N with log N ≥ 827.473721. It uses no middle-range cell data.
 The interval 43 ≤ log N < 827.473721 remains open for this route. Its fixed-parameter lower bound already changes sign between 827.473720 and 827.473721.

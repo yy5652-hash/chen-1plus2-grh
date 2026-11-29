@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 PARTIAL — conditional on Dirichlet GRH.
 One fixed parameter set certifies the prime-plus-prime-or-squarefree-semiprime conclusion for 312.8 ≤ log N ≤ 828, overlapping P6.
 The requested interval 43 ≤ log N < 312.8 remains uncovered by this route. The original P6 scalar has a parameter-independent obstruction at its lower end.

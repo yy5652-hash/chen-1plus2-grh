@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 # Independent referee report on CODEX_ROUND2
 
 **Overall verdict — VALID WITH FIXES under Dirichlet GRH.** The two closed cells certify the stated prime plus prime or squarefree semiprime conclusion for every even \(N\) with \(58\le\log N\le60\). I found no fatal step. The fixes specify the switched sequence and the domains of the analytic bounds. They require no change to the computed budgets.

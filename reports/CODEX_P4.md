@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 VERIFIED — the switched nonprincipal-character remainder under Dirichlet GRH.
 All 10,680 candidate rows on all 2,020 closed cells pass. The closest ratio occurs on [42.83,43] at θ = 0.3000, where the independent charge is at most 0.004012353842 against 0.004024630.
 The exact cover and finite Goldbach join are verified. The ordinary sieve and switched principal term remain separate inputs to the all-even claim.

@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 PARTIAL
 Verified the two conditional Lean statements, both closed joins, and the cited large-sieve inputs. Independent Arb integration gives a lower bound of 0.04596 for the right side of (3.11) at 4600. The Lean proof's rounded budget also exceeds 0.0059.
 Independent kernel replay and a complete rederivation of the Section 2 sieve estimates remain open. The Section 4 cell margins belong to P1–P4. No gap was found in the P5 checks.

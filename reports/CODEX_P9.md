@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 CERTIFIED UNDER DIRICHLET GRH — LOW RANGE
 Every even N with 42.83 ≤ log N ≤ 60 is a prime plus a prime or a product of two distinct primes. Four closed intervals suffice. The extension relative to Round 2 is [42.83,58).
 This settles the assigned low range. A proof across the rest of the STEP 1 range and an independent review of this construction remain separate work.

@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 PARTIAL RESULT
 Proved a smaller ordinary square-tail bound and a stronger GRH zero-sum bound. Rebuilt both terminal charges on all 2,020 cells. On 889 consecutive cells the entire finite square calculation can also be omitted.
 The ordinary lower sieve, its half-upper subtraction, the switched principal term and the switched character remainder still enter from the public records. The all-even theorem remains independently unverified.

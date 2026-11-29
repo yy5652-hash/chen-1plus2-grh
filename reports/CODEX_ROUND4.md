@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 FULL PROOF DRAFT
 Under Dirichlet GRH, 110 new closed intervals cover 120 ≤ log N ≤ 475. They join the earlier finite and large-number proofs and give the squarefree Chen conclusion for every even N ≥ 4.
 Removing GRH remains open. The assembled proof awaits independent end-to-end review and Lean verification.

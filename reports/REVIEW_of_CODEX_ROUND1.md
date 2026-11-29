@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 # Independent referee report on CODEX_ROUND1
 
 **Verdict: VALID WITH FIXES for the partial result.** The ordinary square-tail improvement and the GRH zero-sum bound are valid. Both rebuilt endpoint bounds fit every pinned cell record, and the all-squares replacement succeeds on 894 cells, including the 889-cell suffix. The cell margins are conditional on the cited sieve and switched inputs. The all-even theorem remains independently unverified.

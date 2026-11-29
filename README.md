@@ -27,7 +27,7 @@ Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 
 **Contents.**
 - `paper/`: the paper, its source, certificate scripts and claim table.
-- `reports/`: working reports and internal AI reviews, kept for the record. Where they differ from the paper, use the paper. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` give a 212-cell certificate for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` lists exactly which ingredients are ours, standard, or taken from the public manuscript.
+- `reports/`: working reports and internal AI reviews, kept for the record. Where they differ from the paper, use the paper. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` are drafts of a 212-cell certificate, without external review, for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` lists exactly which ingredients are ours, standard, or taken from the public manuscript.
 - `scripts/`: certificate scripts (Python, python-flint arb).
 - `lean/`: Lean 4 scaffolding of the statement and final assembly.
 

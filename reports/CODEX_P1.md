@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 VERIFIED under Dirichlet GRH — ordinary lower sieve on all 2,020 closed cells.
 All 2,020 printed lower bounds reproduce to nine decimal places. The smallest certified surplus over print is 0.000000000003000413 on [510,518], run 097, with no failed cell.
 The other ordinary deductions and the switched terms remain external inputs to the net margins below. This component alone does not establish the all-even theorem.

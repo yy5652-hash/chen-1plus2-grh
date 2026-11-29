@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 VERIFIED under Dirichlet GRH for the half-upper subtraction on all 2,020 closed cells.
 Zero failures. The smallest published upper bound minus our certified upper bound is 0.000275066319660677 on [890,900], where the bounds are 0.760146861 and 0.759871794680339323.
 The other sieve columns remain separate inputs. With their directed printed values, the smallest resulting net lower bound is 0.000774333315272743 on [310,315].

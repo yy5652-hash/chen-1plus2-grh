@@ -1,8 +1,4 @@
-> **Superseded (29 November 2026).** This working report is kept for the record. Use [`paper/main.pdf`](../paper/main.pdf) instead. An external AI-assisted referee found problems in the written argument, all corrected in the paper without changing any constant:
-> - The global tangent bound H(t) ≤ H(1) + (t−1)H′(1) is **false** below t = 1. See Lemma 5.1 of the paper for the repair.
-> - The mass-comparison hypothesis must use the actual coordinate W(x) log x / W(p). See Proposition 3.3 and Lemma 3.4.
-> - The adaptive certificate needs the general slab-domination proof. See Lemma A.1.
-> - Some quoted ranges were too wide. See Lemmas 2.2 and 2.5.
+> **Superseded (29 November 2026).** This working report is kept for the record. Use [`paper/main.pdf`](../paper/main.pdf) instead. The checks in this report do not give a complete general proof that the slab computation covers every case. Lemma A.1 of the paper gives that proof. No constant changed. (The false tangent bound was in `CODEX_P8.md`, not in this report.)
 
 CERTIFIED UNDER DIRICHLET GRH — adaptive P8 deterministic weights.
 One closed interval covers every even N with 200 ≤ log N ≤ 468.438103. The normalized representation weight exceeds 0.01837997 throughout.

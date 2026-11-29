@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 # Independent referee report on CODEX_ROUND3
 
 **VALID WITH FIXES.** I found no fatal step in the finite theorem under Dirichlet GRH. The exact replay certified all 102 closed cells, and a fresh numerical calculation gave a positive balance on six representative cells, including the weakest cell and both cells with a nonzero all-large charge. The fixes concern the explanation of the deletion branch and the provenance of the tests.

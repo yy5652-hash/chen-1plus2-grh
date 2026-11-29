@@ -1,3 +1,5 @@
+> **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
+
 # Independent referee report on CODEX_ROUND4
 
 **Overall verdict — VALID WITH FIXES.** The 110-cell bridge and the assembled prime-or-squarefree-semiprime theorem survive the audit under Dirichlet GRH. The directed replay and the independent numerical implementation both cover the full bridge and identify \([142,144]\) as the weakest cell. Correct the test provenance at line 168. The argument is an analytic proof with computational certificates. The separate Lean target in STATEMENT.md remains open.
