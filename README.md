@@ -1,4 +1,4 @@
-# Explicit Chen 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
+# Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
 
 Yi Yu, New York University
 
