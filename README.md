@@ -1,6 +1,6 @@
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
 
-Yi Yu, New York University
+Yi Yu, New York University · Zenodo DOI: [10.5281/zenodo.24639669](https://doi.org/10.5281/zenodo.24639669)
 
 **Statement.** Assuming the Generalized Riemann Hypothesis for Dirichlet L-functions, every even N with log N ≥ 200 is p + m, with p prime and m either prime or a product of two distinct primes.
 
