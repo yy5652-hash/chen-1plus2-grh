@@ -4,7 +4,7 @@
 New York University<br>
 Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24641582.svg)](https://doi.org/10.5281/zenodo.24641582)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639668.svg)](https://doi.org/10.5281/zenodo.24639668)
 
 > Assuming GRH for Dirichlet L-functions, we prove that every even integer N with log N ≥ 200 is the sum of a prime and an integer with at most two (distinct) prime factors, using two explicit inequalities built from deterministic sieve weights.
 
@@ -17,6 +17,8 @@ Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 **Paper.** [`paper/main.pdf`](paper/main.pdf) (20 pages). To run every certificate used in the paper: `cd paper/anc && sh run_all.sh` (needs Python 3.10 or later and python-flint 0.9.0).
 
 **Corrections since v0.1 (29 November 2026).** The v0.1 reports contained a false global tangent bound, a mass-comparison hypothesis that was stronger than the one the certificate proves, no general proof for the adaptive certificate, and some quoted ranges that were too wide. An external AI-assisted referee found these problems and reproduced the main numerical values with separate code. The paper corrects all of them, with the theorem and all its constants unchanged (Lemmas 2.2, 2.5, 3.4, 5.1 and A.1, and Proposition 3.3). In a follow-up check, the referee asked for one more correction, to the choice of contour heights; it is in Appendix B. `reports/CODEX_P8.md` and `reports/CODEX_P12.md` are marked as superseded.
+
+**Version 1.1 (29 November 2026).** The theorem, its constants and the paper PDF are the same as in v1.0. This version corrects the labels on the working reports: the false tangent bound was in `reports/CODEX_P8.md` and not in `reports/CODEX_P12.md`, and every report other than these two is now marked as not externally reviewed. The DOI badge above always leads to the latest version.
 
 **What is new.** The unaveraged recursion on integer moduli, its mass comparison, the adaptive uniform certificate, and the two inequalities that cover log N ≥ 200. The deterministic averaged weight and adaptive stopping both have precedents in the Our-Proof manuscript. The paper gives the detailed credits.
 
