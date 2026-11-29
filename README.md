@@ -1,6 +1,6 @@
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
 
-**Yi Yu**
+**Yi Yu**<br>
 New York University
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639669.svg)](https://doi.org/10.5281/zenodo.24639669)
