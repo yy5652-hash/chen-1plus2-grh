@@ -1,6 +1,11 @@
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
 
-Yi Yu, New York University · Zenodo DOI: [10.5281/zenodo.24639669](https://doi.org/10.5281/zenodo.24639669)
+**Yi Yu**
+New York University
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639669.svg)](https://doi.org/10.5281/zenodo.24639669)
+
+> Assuming GRH for Dirichlet L-functions, we prove that every even integer N with log N ≥ 200 is the sum of a prime and an integer with at most two (distinct) prime factors, using two explicit inequalities built from deterministic sieve weights.
 
 **Statement.** Assuming the Generalized Riemann Hypothesis for Dirichlet L-functions, every even N with log N ≥ 200 is p + m, with p prime and m either prime or a product of two distinct primes.
 
