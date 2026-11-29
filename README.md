@@ -9,8 +9,8 @@ Yi Yu, New York University · Zenodo DOI: [10.5281/zenodo.24639669](https://doi.
 - log N ≥ 468.438103: one inequality (`reports/CODEX_P8.md`, `scripts/p8_*.py`). One step uses the prime-label measure of §3.1 of the Our-Proof manuscript, credited there.
 
 **Why it matters.**
-- The published GRH threshold for explicit Chen is log N > e^15.85 (Bordignon–Starichkova, arXiv:2211.08844). This lowers it to log N ≥ 200.
-- The public all-even GRH certificate (Our-Proof, Zenodo 24603388) covers 42.83 ≤ log N ≤ 4600 by 2,020 closed cells and treats log N ≥ 4600 separately. Above log N = 200 both are replaced here by two inequalities.
+- The published GRH threshold for explicit Chen is log N > e^14 (Bordignon–Starichkova, Ramanujan J. 64 (2024); e^15.85 in arXiv:2211.08844). This lowers it to log N ≥ 200.
+- The public all-even GRH certificate (Our-Proof, Zenodo 24603388) covers 42.83 ≤ log N ≤ 4600 by 2,020 closed cells and treats log N ≥ 4600 separately. Above log N = 200 (294 of their cells, and their log N ≥ 4600 section) both are replaced here by two inequalities.
 - With a certificate for 42.83 ≤ log N < 200 and the Goldbach verification below 4·10¹⁸ (Oliveira e Silva, Herzog, Pardi, Math. Comp. 2014), this gives Chen 1+2 for every even N ≥ 4 under GRH. Extending the inequality below 200 is in progress.
 
 **Contents.**
