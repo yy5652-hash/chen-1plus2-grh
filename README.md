@@ -4,7 +4,7 @@
 New York University<br>
 Contact: [yy5652@nyu.edu](mailto:yy5652@nyu.edu)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24639669.svg)](https://doi.org/10.5281/zenodo.24639669)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24641582.svg)](https://doi.org/10.5281/zenodo.24641582)
 
 > Assuming GRH for Dirichlet L-functions, we prove that every even integer N with log N ≥ 200 is the sum of a prime and an integer with at most two (distinct) prime factors, using two explicit inequalities built from deterministic sieve weights.
 
