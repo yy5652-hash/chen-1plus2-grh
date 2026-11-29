@@ -1,18 +1,25 @@
-# Chen 1+2 for every even N ≥ 4 under Dirichlet GRH — independent route (work in progress)
+# Explicit Chen 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality (work in progress)
 
-Working repository of Yi Yu (New York University). Status: **private, in progress**.
+Yi Yu, New York University
 
-Goal: a proof, independent of the existing public certificate (Our-Proof, github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture), that under the Generalized Riemann Hypothesis for Dirichlet L-functions every even N ≥ 4 is p + m with p prime and m prime or a product of two distinct primes; and a complete Lean 4 formalisation of the analytic part.
+**Statement.** Assuming the Generalized Riemann Hypothesis for Dirichlet L-functions, every even N with log N ≥ 200 is p + m, with p prime and m either prime or a product of two distinct primes.
 
-Current state (2026-11-29):
-- N < 4·10^18: Goldbach verification of Oliveira e Silva, Herzog and Pardi (Math. Comp. 2014), cited.
-- 42.83 ≤ log N ≤ 60: reports/CODEX_P9.md.
-- 60 < log N < 200: in progress.
-- 200 ≤ log N ≤ 468.44: one interval, own deterministic weights (reports/CODEX_P12.md).
-- log N ≥ 468.44: own deterministic-weight inequality (reports/CODEX_P8.md); one step still credits the public §3.1 label measure.
-- An earlier complete draft (reports/CODEX_ROUND3.md, CODEX_ROUND4.md, 212 cells) runs on the public sieve framework; see reports/PRIORITY_ORIGINALITY_20261129.md for exactly what is credited.
-- lean/: Lean scaffolding (main statement, GRH hypothesis, final assembly).
+**How.** Two explicit inequalities built from deterministic sieve weights, each certified by outward-rounded interval arithmetic:
+- 200 ≤ log N ≤ 468.438103: one closed interval (`reports/CODEX_P12.md`, `scripts/p12_*.py`).
+- log N ≥ 468.438103: one inequality (`reports/CODEX_P8.md`, `scripts/p8_*.py`). One step uses the prime-label measure of §3.1 of the Our-Proof manuscript, credited there.
 
-Prior and related work: Chen (1973); Bordignon–Johnston–Starichkova (arXiv:2207.09452); Bordignon–Starichkova (arXiv:2211.08844); Our-Proof (Zenodo 24603388); Visio-Vanitas/buchstab-switching; subfish-zhou/goldbach-lean.
+**Why it matters.**
+- The published GRH threshold for explicit Chen is log N > e^15.85 (Bordignon–Starichkova, arXiv:2211.08844). This lowers it to log N ≥ 200.
+- The public all-even GRH certificate (Our-Proof, Zenodo 24603388) covers 42.83 ≤ log N ≤ 4600 by 2,020 closed cells and treats log N ≥ 4600 separately. Above log N = 200 both are replaced here by two inequalities.
+- With a certificate for 42.83 ≤ log N < 200 and the Goldbach verification below 4·10¹⁸ (Oliveira e Silva, Herzog, Pardi, Math. Comp. 2014), this gives Chen 1+2 for every even N ≥ 4 under GRH. Extending the inequality below 200 is in progress.
 
-AI use: Claude (Anthropic) and OpenAI Codex were used to search the literature, draft and cross-check arguments, write certificate scripts and Lean code; all certified statements are checked by exact or outward-rounded interval arithmetic.
+**Contents.**
+- `reports/`: certified rounds and their referee reports. `CODEX_ROUND3.md` and `CODEX_ROUND4.md` give a 212-cell certificate for 42.83 ≤ log N ≤ 475 on the public sieve framework. `PRIORITY_ORIGINALITY_20261129.md` lists exactly which ingredients are ours, standard, or taken from the public manuscript.
+- `scripts/`: certificate scripts (Python, python-flint arb).
+- `lean/`: Lean 4 scaffolding of the statement and final assembly.
+
+**Related work.** Chen (1973); Yamada (arXiv:1511.03409); Bordignon–Johnston–Starichkova (arXiv:2207.09452); Bordignon–Starichkova (arXiv:2211.08844); Our-Proof, github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture; Visio-Vanitas/buchstab-switching; subfish-zhou/goldbach-lean.
+
+**AI use.** Claude (Anthropic) and OpenAI Codex were used to search the literature, draft and cross-check the arguments and write the certificate scripts; every numerical claim is certified by the scripts.
+
+License: CC BY 4.0 for text, MIT for code.
