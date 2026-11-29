@@ -1,4 +1,8 @@
-> **New paper (29 November 2026): [Chen's theorem for every even N ≥ 4](all-even/README.md).** [doi:10.5281/zenodo.24649898](https://doi.org/10.5281/zenodo.24649898). It proves that every even N ≥ 4 is p + m, with p prime and m either a prime or a product of two distinct primes. It proves that GRH implies this for log N ≥ 42.83, takes GRH from the announced Lean proof, and uses the published Goldbach verification below 4·10¹⁸. Li and Shen posted the same theorem earlier; the paper credits their work in detail and makes no claim of priority for the theorem. The rest of this page describes our earlier paper, which proves the case log N ≥ 200 under GRH.
+> **New paper (29 November 2026): [Chen's theorem for every even N ≥ 4](all-even/README.md).** [doi:10.5281/zenodo.24649898](https://doi.org/10.5281/zenodo.24649898). It proves that every even N ≥ 4 is p + m, with p prime and m either a prime or a product of two distinct primes. It proves that GRH implies this for log N ≥ 42.83, takes GRH from the announced Lean proof, and uses the published Goldbach verification below 4·10¹⁸. Li and Shen posted the same theorem earlier; the paper credits their work in detail and makes no claim of priority for the theorem. 
+>
+> **Lean proof (29 November 2026): [chen200-lean](https://github.com/yy5652-hash/chen200-lean)** ([doi:10.5281/zenodo.24650020](https://doi.org/10.5281/zenodo.24650020)). It proves the case log N ≥ 200 in Lean 4. The final theorem has no hypotheses and uses the published Lean proof of GRH; a separate theorem has GRH as its only hypothesis. Its README lists the checks, their limits, and the differences from the paper.
+>
+> The rest of this page describes our earlier paper, which proves the case log N ≥ 200 under GRH.
 
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality
 
