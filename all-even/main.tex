@@ -79,7 +79,7 @@ If $4\le N<4\cdot10^{18}$, use Theorem~\ref{thm:OHP}. If $N\ge4\cdot10^{18}$, th
 
 In particular $4=2+2$. Below $4\cdot10^{18}$ we take $m$ prime, so the condition that the two factors of $m$ are distinct is not needed there. The theorem allows $p=m$, and it allows $p$ to divide $m$.
 
-Li and Shen~\cite{LS} earlier posted the same theorem for every even $N\ge4$, without a GRH hypothesis and relying on the same GRH result. Their argument gives the implication from GRH for every even $N\ge4$. Combined with the same proof of GRH, this implication also gives Theorem~\ref{thm:main}. We claim no priority for the statement of Theorem~\ref{thm:main}. What we claim is described in Section~\ref{sec:new}.
+Li and Shen~\cite{LS} earlier posted the same theorem for every even $N\ge4$, without a GRH hypothesis and relying on the same GRH result. Their argument gives the implication from GRH for every even $N\ge4$. Combined with the same proof of GRH, this implication also gives Theorem~\ref{thm:main}. What we claim is described in Section~\ref{sec:new}.
 
 \subsection{Dependence on GRH}\label{sec:grh}
 The only part of GRH used here is the statement above: for primitive characters $\chi$ of every modulus, including modulus $1$, all zeros of $L(s,\chi)$ with $0<\Re s<1$ lie on the critical line. This also covers imprimitive characters. If $\chi$ modulo $q$ is induced by the primitive character $\chi^*$, then
@@ -126,7 +126,7 @@ Large sieve, Lemma~\ref{lem:LS} & --- & --- & yes\\
 \end{table}
 
 \subsection{Contributions and sources}\label{sec:new}
-Compared with the works cited here, our contributions are the following. We make no claim of priority beyond this comparison, and we have not established priority for the individual arguments.
+Compared with the works cited here, our contributions are the following.
 \begin{enumerate}
 \item[(N1)] The combination in Section~\ref{sec:weights}: an unaveraged two-sided Buchstab-type recursion on integer moduli, with integer caps and with a lower bound replaced by zero when it is not positive. On the half-line this choice uses the model mass; on the two bounded ranges it also uses the certified progression error. Each of these ideas has precursors, listed below.
 \item[(N2)] The comparison of this recursion with the linear sieve (Proposition~\ref{prop:mass}), proved by induction from an exact four-prime certificate. The comparison intervals, and the idea of a factor slightly below $1$ with a bounded additive allowance, come from~\cite[\S3.1, pp.~19--20]{LS}.
@@ -135,7 +135,7 @@ Compared with the works cited here, our contributions are the following. We make
 \end{enumerate}
 Neither determinism nor adaptive stopping is new in itself. Li and Shen describe their averaged Rosser weight as deterministic~\cite[\S3.1, p.~19]{LS}, and they select stopping prefixes by comparing costs in~\cite[\S1.17.1, p.~20]{LSB}. Those costs are a model gap and a progression fee. With $R_p=1/(1-g_p)$ and no progression error, the two updates in~(\ref{eq:dev}) are the normalized updates of~\cite[\S1.2, pp.~2--3]{LSB}, apart from their support tests and our cap at $1$. Buchstab's iteration and the trivial lower bound $0$ are described in~\cite[\S\S2--3 of the preprint]{ILR}. Combinatorial sieves whose stopping rule is chosen by an optimization are in Brady~\cite[\S7.1]{Brady}.
 
-The proofs also use several supporting estimates, which we did not find in~\cite{LS,LSB}; we make no wider priority claim. They are:
+The proofs also use several supporting estimates, which we did not find in~\cite{LS,LSB}. They are:
 \begin{itemize}
 \item the differenced prime weight $(1-v/N)_+-(1-v/\sqrt N)_+$, whose Mellin transform has no pole at $0$ (its first term is the triangular weight of~\cite[\S1.1]{LSB});
 \item a signed first-order correction at the product boundary of the switched triple integral;

@@ -12,7 +12,7 @@
 - For N < 4·10¹⁸, it uses the published verification of Goldbach's conjecture by Oliveira e Silva, Herzog and Pardi (Math. Comp. 83 (2014)).
 - The numerical inequalities are certified by the scripts in `anc/`, with exact integers and outward-rounded ball arithmetic.
 
-**Earlier work.** Li and Shen (the Our Proof Project) posted a proof of the same theorem before this paper, on 27 November 2026 ([Zenodo 24603388](https://doi.org/10.5281/zenodo.24603388)). It also has no GRH hypothesis and relies on the same GRH result. We make no claim of priority for the theorem. This paper gives a separate proof and a separately implemented certificate, developed after studying Li and Shen's work and using several of its ideas. Section 1 of the paper lists the credits, describes how we used their materials, and says what is ours compared with the cited works.
+**Earlier work.** Li and Shen (the Our Proof Project) posted a proof of the same theorem before this paper, on 27 November 2026 ([Zenodo 24603388](https://doi.org/10.5281/zenodo.24603388)). It also has no GRH hypothesis and relies on the same GRH result. This paper gives a separate proof and a separately implemented certificate, developed after studying Li and Shen's work and using several of its ideas. Section 1 of the paper lists the credits, describes how we used their materials, and says what is ours compared with the cited works.
 
 **Proof.** One deterministic Buchstab-type recursion on integer moduli is used on three ranges:
 
