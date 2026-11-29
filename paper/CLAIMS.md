@@ -20,8 +20,10 @@ The general lemmas are proved in main.tex. A finite example (an exact CRT exampl
 | exp(exp(32.7)) | Intro | source: arXiv:2207.09452v6 abstract |
 | exp exp 36 | Intro | source: arXiv:1511.03409 abstract |
 | 4·10^18, log(4·10^18) = 42.8328… | Cor 1.2 | source: Oliveira e Silva–Herzog–Pardi 2014; arithmetic |
-| 2,019 cells, 1,295 on [43,106], 724 on [106,4600], 2,020 intervals | Intro | source: Li–Shen, Global_1_2.pdf p. 2 and the Section 4 table; recount from `section-4/commands.txt` (104 `--cover` lines) and the `PASS ... on N closed cells` lines of `section-4/runs/*.log` gives total 2,019 |
+| 2,019 cells, 1,295 on [43,106], 724 on [106,4600]; 2,020 intervals | Intro | source: Li–Shen, repository PDF `Global_1_2.pdf`, p. 2 (2,019) and the Section 4 table on p. 26 (1,295 and 724); the number 2,020 is from their README, which counts Section 2 as one more interval. A recount from `section-4/commands.txt` (104 `--cover` lines) and the `PASS ... on N closed cells` lines of `section-4/runs/*.log`, read as text, gives 2,019. All files are at commit d5de7d8279fa276736c7413eae9557bd59670378. No code from their repository was run, according to our records |
 | 294 cells in [200,4600]; none straddle 200; 1,725 cells in [43,200] | Intro, Cor 1.2 | own count from the same two text files (both give 294); 2,019 − 294 = 1,725 |
+| α = 1.93, a = 0.094, b = 1/3 and falling ramps of length 1 also occur in Li–Shen's work | Intro | source, repository PDF and command list at the same commit: α = 1.93 on p. 5 (our choice follows it), b = 1/3 in Section 3.1 (p. 18), ramps of length 1 on p. 9; `--z .094` in 59 of the 104 lines of `section-4/commands.txt` (text count) |
+| Zenodo record 24603388, 27 November 2026; its PDF is not byte-identical to the repository PDF | Intro, references | source: audit of the Zenodo API record (MD5 2cca8724d7f55e17f879b41cdde3617b); repository PDF MD5 0a25353f6fa0db5177953095720ac224, recomputed locally. The Zenodo file was not downloaded |
 | 0.0059 and 0.0420627 (units U_N N/L^2) | Remark 5.3 | source: Li–Shen Prop. 3.1 (p. 17) and the last display of its proof (p. 24), with Θ = U_N N/L^2 as defined there |
 | 0.0266267 U_N N/L^2 = K_6(4600)/2, smaller than 0.0420627 | Remark 5.3 | `out/check_revision.py.txt:16` |
 

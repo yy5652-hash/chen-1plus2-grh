@@ -25,7 +25,7 @@
 \begin{document}
 
 \begin{abstract}
-We prove Chen's theorem in the following explicit form, conditional on the generalized Riemann hypothesis (GRH) for Dirichlet $L$-functions: every even integer $N$ with $\log N\ge 200$ can be written as $N=p+m$ with $p$ prime and $m$ either a prime or a product of two distinct primes. The published peer-reviewed threshold under GRH is $\log N>e^{14}$ (Bordignon--Starichkova). The proof uses two explicit inequalities: one on the closed interval $200\le\log N\le 468.438103$ and one on the half-line $\log N\ge 468.438103$. Both rest on one unaveraged recursion that defines upper and lower sieve weights on actual integer moduli. The lower weight is kept only when its model mass is positive, and in the lower range only when that mass stays positive after its certified progression error is charged. The numerical inequalities are certified by short ancillary scripts in outward-rounded ball arithmetic. In the range $\log N\ge200$ these two inequalities take the place of the 294 interval cells and the separate treatment of $\log N\ge4600$ in the recent conditional all-even certificate of Li and Shen. The corollary for every even $N\ge4$ is also conditional on GRH. Besides the verification of Goldbach's conjecture up to $4\cdot10^{18}$, it needs a separate certificate for $42.83\le\log N<200$, for instance that of Li and Shen, which is not independently verified here.
+We prove Chen's theorem in the following explicit form, conditional on the generalized Riemann hypothesis (GRH) for Dirichlet $L$-functions: every even integer $N$ with $\log N\ge 200$ can be written as $N=p+m$ with $p$ prime and $m$ either a prime or a product of two distinct primes. The published peer-reviewed threshold under GRH is $\log N>e^{14}$ (Bordignon--Starichkova). The proof uses explicit inequalities on two ranges: the closed interval $200\le\log N\le 468.438103$ and the half-line $\log N\ge 468.438103$. Both ranges use one unaveraged recursion that defines upper and lower sieve weights on actual integer moduli. The lower weight is kept only when its model mass is positive, and in the lower range only when that mass stays positive after its certified progression error is charged. The numerical inequalities are certified by ancillary scripts in outward-rounded ball arithmetic. Li and Shen earlier posted a proof for every even $N\ge4$. The theorem in their paper has no GRH hypothesis; its proof uses a Lean proof of GRH announced by Alp\"oge. Our theorem keeps GRH as a hypothesis. We give a separate proof and a separately implemented certificate for $\log N\ge200$, developed after studying their work and using several of its ideas. Their certificate has 294 cells in this range and an analytic argument for $\log N\ge4600$. The two certificates are not like for like. The corollary for every even $N\ge4$ is also conditional on GRH. Besides the verification of Goldbach's conjecture up to $4\cdot10^{18}$, it needs a separate certificate for $42.83\le\log N<200$, for instance that of Li and Shen, which is not independently verified here.
 \end{abstract}
 
 \maketitle
@@ -34,7 +34,9 @@ We prove Chen's theorem in the following explicit form, conditional on the gener
 
 Chen~\cite{Chen} proved in 1973 that every sufficiently large even integer is a prime plus a number with at most two prime factors. Halberstam~\cite{Halberstam} gave a streamlined proof. Making ``sufficiently large'' explicit is hard because Chen's argument needs a level-of-distribution estimate and a switching principle with explicit constants. Yamada~\cite{Yamada} proposed the threshold $N>\exp\exp 36$. Bordignon, Johnston and Starichkova~\cite{BJS} proved the unconditional threshold $N>\exp(\exp(32.7))$. Under the generalized Riemann hypothesis (GRH) for Dirichlet $L$-functions, Bordignon and Starichkova~\cite{BS} obtained $N>\exp(\exp(15.85))$ in the arXiv version. The published peer-reviewed threshold~\cite{BSj} is $N>\exp(\exp(14))$, that is, $\log N>e^{14}\approx1.2\cdot10^6$. A preprint of Hubbard~\cite{Hubbard} states the exponent $13.375$ in place of $14$. Besides GRH it assumes Theorems~5, 6 and~7 and Lemma~9 of~\cite{BSj}. It uses their linear sieve in its printed fixed-level form as a hypothesis, and leaves open whether the sieve condition is needed at every level.
 
-Li and Shen~\cite{LS} recently posted a conditional proof for every even $N\ge4$. It has three parts: a short interval $42.83\le\log N\le43$ (their Section~2), an explicit linear-sieve argument for $\log N\ge4600$ (their Section~3), and a computer-assisted certificate of 2{,}019 closed intervals of $\log N$ covering $43\le\log N\le4600$ (their Section~4, with the analytic bounds in a companion document~\cite{LSB}). The 2{,}020 intervals of their summary are these 2{,}019 cells together with the Section~2 interval. Their table gives 1{,}295 cells on $[43,106]$ and 724 cells on $[106,4600]$. Reading the cell list in their \texttt{section-4/commands.txt} (pinned at commit \texttt{d5de7d8}) and the matching run logs, we count \textbf{294 cells inside $[200,4600]$}; no cell straddles $200$. Both sources agree, and the per-range totals match the published table.
+Before this paper, Li and Shen (the Our Proof Project) posted a proof that every even $N\ge4$ has the representation in Theorem~\ref{thm:main}. Their Zenodo record is dated 27 November 2026~\cite{LSZ}. We cite the paper in their GitHub repository~\cite{LS}. Its main theorem~\cite[Theorems~4 and~4.2]{LS} has no GRH hypothesis; the proof uses a Lean proof of GRH announced by Alp\"oge, which is reference [15] there. Their README describes the theorem as holding under Dirichlet GRH. Our Theorem~\ref{thm:main} is conditional on GRH and does not use that announcement. Their Section~2 treats $[42.83,43]$, their Section~4 covers $[43,4600]$ with 2{,}019 computer-checked closed intervals, and their Section~3 treats $\log N\ge4600$ by an explicit linear sieve. The analytic bounds for Section~4 are in a companion document~\cite{LSB}. Their README counts Sections~2 and~4 together as 2{,}020 intervals. They report Lean formalizations of Sections~2 and~3, but not of Section~4. Their README says that the main Lean theorems take GRH as a hypothesis, and that a separate entry point supplies the cited proof. We have not checked the Lean code. We developed our proof after studying their work, so we do not call it independent.
+
+Their table gives 1{,}295 cells on $[43,106]$ and 724 cells on $[106,4600]$. In their cell list, whose counts agree with the run logs, we count \textbf{294 cells inside $[200,4600]$}; no cell straddles $200$. The per-range totals match the published table. The list is the file \texttt{commands.txt} in the folder \texttt{section-4/} at the commit given in~\cite{LS}.
 
 \subsection*{Main result}
 Throughout, GRH means the Riemann hypothesis for $\zeta$ and for every Dirichlet $L$-function attached to a primitive character.
@@ -58,26 +60,36 @@ Assume GRH, and that every even $N$ with $42.83\le\log N<200$ has the representa
 Oliveira e Silva, Herzog and Pardi~\cite{OHP} verified that every even $4\le N\le4\cdot10^{18}$ is a sum of two primes. Since $\log(4\cdot10^{18})=42.8328\ldots>42.83$, this range, the assumed range, and Theorem~\ref{thm:main} together cover every even $N\ge4$.
 \end{proof}
 
-\subsection*{What is new and what is borrowed}
-We claim only the following as new.
+\subsection*{Contributions and sources}
+Compared with the works cited here, our contributions are the following. We make no claim of priority beyond this comparison.
 \begin{enumerate}
-\item[(N1)] The particular unaveraged recursion of Section~\ref{sec:weights}. It is a finite Buchstab-type recursion on actual integer moduli that keeps a lower polynomial only when its model mass is positive.
-\item[(N2)] Its explicit linear-sieve mass comparison (Proposition~\ref{prop:mass}), proved directly from an exact four-prime head certificate.
-\item[(N3)] The adaptive uniform certificate of Section~\ref{sec:low}. One sweep covers the closed interval $200\le\log N\le468.438103$ with margin $>0.01837997$. In this sweep a lower branch is kept only while its model mass stays positive after its certified progression error has been charged.
-\item[(N4)] The reduction of the range $\log N\ge200$ to this compact set of inequalities: one closed interval and one half-line with an analytic monotonicity argument. They take the place of the 294 cells of~\cite{LS} in $[200,4600]$ and its separate section for $\log N\ge4600$.
+\item[(N1)] The combination in Section~\ref{sec:weights}: an unaveraged two-sided Buchstab-type recursion on integer moduli, with integer caps, that keeps a lower polynomial only when its model mass is positive. In Section~\ref{sec:low} this choice also uses the certified progression error. Each of these ideas has precursors, listed below.
+\item[(N2)] The comparison of this recursion with the linear sieve (Proposition~\ref{prop:mass}), proved by induction from an exact four-prime certificate. The comparison intervals, and the idea of a factor slightly below $1$ with a bounded additive allowance, come from~\cite[\S3.1, pp.~19--20]{LS}.
+\item[(N3)] The adaptive uniform certificate of Section~\ref{sec:low} on $200\le\log N\le468.438103$, with its parameters, its margin $>0.01837997$ and its slab domination proof. It uses one sweep for the ordinary sieve and one for the switched sieve. In these sweeps a lower branch is kept only while its model mass stays positive after its certified progression error has been charged. Bounds that are uniform on a closed interval, and charges for progression error in a stopping rule, also appear, respectively, in~\cite[\S4]{LS} and~\cite[\S1.17.1]{LSB}. The certificate also uses the ideas credited in (B1)--(B3).
+\item[(N4)] The combination of this certificate with the half-line bound of Section~\ref{sec:high} into a proof of Theorem~\ref{thm:main}. The closed interval has one final sign test. The half-line has two, at $468.438103$ and $640$, followed by a monotonicity argument. On $\log N\ge200$, Li and Shen use 294 cells in $[200,4600]$ and an analytic half-line from $4600$. These numbers are not like for like: our sweeps use $2{,}472$ and $3{,}079$ slabs and $37$ head entries each.
 \end{enumerate}
-Neither determinism nor adaptive stopping is new in itself. Li and Shen describe their averaged Rosser weight as deterministic~\cite[\S3.1, p.~19]{LS}, and they select stopping prefixes by comparing costs in~\cite[\S1.17]{LSB}. Positive Buchstab iteration with stopping rules also has earlier precedents; see Brady~\cite[\S\S7.1--7.2]{Brady}.
+Neither determinism nor adaptive stopping is new in itself. Li and Shen describe their averaged Rosser weight as deterministic~\cite[\S3.1, p.~19]{LS}, and they select stopping prefixes by comparing costs in~\cite[\S1.17.1, p.~20]{LSB}. Those costs are a model gap and a progression fee. When there is no progression error, (\ref{eq:dev}) has the form of the normalized two-sided updates of~\cite[\S1.2, pp.~2--3]{LSB}, apart from their support tests and our cap at $1$. Positive Buchstab iteration with stopping rules also has earlier precedents; see Brady~\cite[\S\S7.1--7.2]{Brady}.
 
-The proofs also use several supporting estimates, for which we make no separate claim: the differenced prime weight $(1-v/N)_+-(1-v/\sqrt N)_+$, whose Mellin transform has no pole at $0$; a signed first-order correction at the product boundary of the switched triple integral; a table for odd smooth squarefree moduli; the placement of the large prime $s$, rather than $rs$, against $qr$ in the bilinear character sum; and, in the lower range, three smoothed prime windows completed to unit residues.
+The proofs also use several supporting estimates, which we did not find in~\cite{LS,LSB}; we make no wider priority claim. They are: the differenced prime weight $(1-v/N)_+-(1-v/\sqrt N)_+$, whose Mellin transform has no pole at $0$ (its first term is the triangular weight of~\cite[\S1.1]{LSB}); a signed first-order correction at the product boundary of the switched triple integral; a table for odd smooth squarefree moduli, whose recursion uses the standard log-count method; the pairing of the large prime $s$ with $qr$ in the bilinear character sum; and, in the lower range, the completion to unit residues (but not the prime windows).
 
-The borrowed ingredients are the following, and we credit them precisely.
+The borrowed ingredients are the following.
 \begin{enumerate}
-\item[(B1)] Chen's weighted count with the half weight on medium primes, and the switching principle, in Halberstam's form~\cite{Halberstam}. The linear-sieve functions $F,f$ and their delay equations~\cite{FI}.
-\item[(B2)] The comparison coordinate $X_p=W(x)\log x/W(p)$ and the interval $[X_p,X_p/(1-g_p)]$ of Lemma~\ref{lem:comparison}. These are exactly the ``prime-label'' intervals $[J_x(p),J_x(p)/(1-g(p))]$ of Li--Shen~\cite[\S3.1, pp.~19--20]{LS}. There the label carries the probability density $J_x(p)/(g(p)\tau^2)$ and averages Rosser weights. We use no averaging, and we give a short direct proof of the one-step inequality (Lemma~\ref{lem:comparison}).
-\item[(B3)] In the lower range: the quadratic weight $t(1-t)$ with reference mass $N/6$~\cite[\S1.9]{LSB}; grouping signed sieve coefficients by primitive conductor~\cite[\S1.7, (14)]{LSB}; removing the arithmetic progressions of small head primes from the sequence~\cite[\S1.1]{LSB}; trapezoidal plateau windows for the three prime variables~\cite[\S\S1.4, 1.15]{LSB}; and Mellin separation of $q,r,s$ under one primitive character~\cite[\S4]{LS}. The convolution kernel $2\log((v-h)/h)/v$ of two prime-reciprocal measures is classical; it appears as~\cite[(2.7)--(2.8)]{LS}. For the quadratic weight we also use the zero-sum comparison at $\alpha=1.93$ and the individual-character Hadamard estimate of~\cite[\S\S1.9, 1.18]{LSB}. Lemma~\ref{lem:smooth}(b) gives the particular uniform constants and contour-remainder bound used here.
+\item[(B1)] Chen's weighted count with the half weight on medium primes, and the switching principle, in Halberstam's form~\cite{Halberstam}. The linear-sieve functions $F,f$ and their delay equations~\cite{FI}. The half-weight count with separate charges for nonsquarefree complements is also in~\cite[(2.1), p.~3; (3.1), p.~18]{LS} and~\cite[\S1.3, (3)]{LSB}. Our charges $2N/z$ and $y+1$ follow~(3.1) of~\cite{LS}. The coefficient $\frac14$ for ordered pairs of large primes is in~\cite[p.~3]{LS} and~\cite[\S1.4]{LSB}. The coefficient $\frac16$ for three large primes, which is our $\frac14\cdot\frac23$ in Section~\ref{sec:high}, is also in~\cite[\S1.4]{LSB}.
+\item[(B2)] The comparison coordinate $X_p=W(x)\log x/W(p)$, its scaled form $s=0.74130/(LW(p))$ in Section~\ref{sec:low}, and the interval $[X_p,X_p/(1-g_p)]$ of Lemma~\ref{lem:comparison}. These intervals are exactly the ``prime-label'' intervals $[J_x(p),J_x(p)/(1-g(p))]$ of Li--Shen~\cite[\S3.1, pp.~19--20]{LS}. There the label carries the probability density $J_x(p)/(g(p)\tau^2)$ and averages Rosser weights. We use no averaging, and we prove the one-step inequality directly (Lemma~\ref{lem:comparison}). Comparing their label with a constant multiple of $\log p$, with a constant slightly below $1$, and paying for small primes by a bounded additive term also appears there (p.~19). Our constants and our induction are different.
+\item[(B3)] In the lower range:
+\begin{itemize}
+\item the quadratic weight $t(1-t)$ with reference mass $N/6$~\cite[pp.~3--4]{LS}, \cite[\S1.9]{LSB};
+\item grouping signed coefficients by primitive conductor before taking absolute values~\cite[pp.~6, 16--17]{LS}, \cite[\S1.7, (14)]{LSB}. For an exact head, the equal masses of the conductors and the mean of their logarithms, which the ordinary script uses, are in~\cite[p.~6]{LS};
+\item removing powers of head primes from the sequence~\cite[pp.~5--6]{LS}, \cite[\S1.3.1, pp.~3--4]{LSB};
+\item plateau windows for prime variables~\cite[pp.~9--10]{LS}, \cite[\S\S1.4, 1.6, 1.15]{LSB}. The common window for the two large primes, its upper plateau end set by the lower end of the range of $q$, and the falling ramp beyond it follow~\cite[p.~9]{LS};
+\item Mellin separation of $q,r,s$ under one primitive character, with pointwise bounds for smoothed prime sums~\cite[\S2.3, pp.~12--14]{LS}, \cite[\S\S1.5--1.6, pp.~5--7]{LSB};
+\item the explicit formula for trapezoidal windows~\cite[(2.11), p.~13]{LS}, \cite[(8)]{LSB}, and the total-variation bound that counts the corner jumps and the smooth pieces~\cite[(9)]{LSB}. The charges for trivial zeros and prime squares follow~\cite[p.~14]{LS} and~\cite[\S1.5]{LSB}. The digamma bound and the zero count with $\log(4+|t|)$ follow~\cite[(2.2)--(2.3), (2.10)]{LS} and~\cite[(10), (25)]{LSB}.
+\end{itemize}
+The convolution kernel $2\log((v-h)/h)/v$ is classical. It is the unnumbered kernel $H(w)$ in~\cite[p.~11, after (2.8)]{LS}. Replacing the prime measures by integrals one after the other, with Fubini, also appears in~\cite[pp.~10--11]{LS}. The normalization by $t=e^{-\tau}$, the bound $4/27$, the omission of the upper window cutoffs and the use of an increasing kernel appear there too. For the quadratic weight we also use the zero-sum comparison at $\alpha=1.93$ and the individual-character Hadamard estimate of~\cite[(2.2)--(2.5), pp.~4--5]{LS}, \cite[\S1.9, (16); \S1.18, (30)]{LSB}. Lemma~\ref{lem:smooth}(b) gives the particular uniform constants and contour-remainder bound used here.
 \item[(B4)] Explicit inputs under RH and GRH due to Lee--Nosal~\cite{LN}, Lee~\cite{Lee}, Schoenfeld~\cite{Schoenfeld}, Ernvall-Hytönen--Palojärvi~\cite{EP} (through~\cite[Lemma~3]{BS}), the squarefree sums of~\cite[Lemma~5]{BS}, and the multiplicative large sieve~\cite[Theorem~7.13]{IK}. They are listed in Section~\ref{sec:inputs}.
+\item[(B5)] In Section~\ref{sec:high}, the two delay-equation formulas with $I_0$ and $I_1$ follow~\cite[p.~23]{LS}. Five further steps follow~\cite[\S3.2, pp.~22--23]{LS}: the division into geometric blocks, the restriction of both columns at a fixed complementary modulus, the split between small and large conductors, the large-sieve bound, and the cost of centering on unit residues. The elementary charges follow~\cite[(3.1), (3.11)]{LS}, and the half-line argument by monotonicity follows~\cite[\S3.3]{LS}. We use other weights and parameters, and we pair $qr$ with $s$ instead of $q$ with $rs$. The factorization behind (\ref{eq:V}) is also the one used for~\cite[(3.3), p.~21]{LS}. The bound (\ref{eq:logsum}) for $-\zeta'/\zeta$ is in~\cite[\S1.5, after (10); \S1.12]{LSB}.
 \end{enumerate}
-We did not run any code from the repository of~\cite{LS}. The certificate uses none of their parameters, cells or numerical output.
+We studied the documents of Li and Shen. During an earlier audit of their certificate we also read parts of its source code and used its command list and run logs as data. According to our records, we ran no code from their repository. Our certificate does not import their code, and it takes no cells, margins or certificate output from them. Some values coincide: the choice $\alpha=1.93$ follows~\cite{LS,LSB}; in Section~\ref{sec:low}, $b=\frac13$ and the falling ramps of length $1$ also occur in~\cite[\S3.1; p.~9]{LS}, and the value $a=0.094$ also occurs in their command list.
 
 \section{Explicit inputs}\label{sec:inputs}
 
@@ -169,7 +181,7 @@ Let $F,f$ be the dimension-one linear-sieve functions: $F(s)=2e^\gamma/s$ for $1
 \[
  X_p=\frac{W(x)\log x}{W(p)},\qquad X_p'=\frac{X_p}{1-g_p}.
 \]
-The final coordinate is $\log x$. Fix $k=0.99978$ and $\beta=1.542$. For a real budget $B\ge0$ use the cap $\lfloor e^B\rfloor$ and put $T=kB+\beta$.
+The final coordinate is $\log x$. Fix $k=0.99978$ and $\beta=1.542$. For a real budget $B\ge0$ use the cap $\lfloor e^B\rfloor$ and put $T=kB+\beta$. A factor slightly below $1$ with a bounded additive allowance is also used in~\cite[\S3.1, p.~19]{LS}; see (B2).
 
 \begin{lemma}\label{lem:comparison}
 Let $X>0$ with $k\log p\le X$ and $X'=X/(1-g_p)$. If $T\ge X'$, then
@@ -238,7 +250,7 @@ Lemma~\ref{lem:hyp} is applied only at $x=N^a$ and $x=N^b$ in Section~\ref{sec:h
 
 \section{The weighted count}\label{sec:count}
 
-Both ranges use Chen's weighted inequality in Halberstam's form~\cite{Halberstam}. Let $z<y$ be cutoffs with $zy^{3}>N$. Give each $m=N-v$, with $v$ prime and coprime to $N$, a nonnegative mass $\lambda(v)$. The \emph{ordinary sum} is the mass of the $m$ free of primes $<z$, weighted by $1-\tfrac12\#\{q\mid m:\ z\le q<y\}$. A squarefree survivor with positive weight that is not prime or a product of two primes has exactly three prime factors and at most one of them below $y$, since $z y^3>N$. Write it as $qrs$ with $r,s\ge y$. Subtracting the ordered triple sum with suitable multiplicities removes these terms. We bound the triple sum from above by \emph{switching}: we sift $N-qrs$ at a level $x$ with an upper sieve, since the prime $v=N-qrs>x$ survives. Nonsquarefree survivors, small $v$, $m=1$ and prime powers are charged elementarily.
+Both ranges use Chen's weighted inequality in Halberstam's form~\cite{Halberstam}. Let $z<y$ be cutoffs with $zy^{3}>N$. Give each $m=N-v$, with $v$ prime and coprime to $N$, a nonnegative mass $\lambda(v)$. The \emph{ordinary sum} is the mass of the $m$ free of primes $<z$, weighted by $1-\tfrac12\#\{q\mid m:\ z\le q<y\}$. A squarefree survivor with positive weight that is not prime or a product of two primes has exactly three prime factors and at most one of them below $y$, since $z y^3>N$. Write it as $qrs$ with $r,s\ge y$. Subtracting the ordered triple sum with suitable multiplicities removes these terms. We bound the triple sum from above by \emph{switching}: we sift $N-qrs$ at a level $x$ with an upper sieve, since the prime $v=N-qrs>x$ survives. Nonsquarefree survivors, small $v$, $m=1$ and prime powers are charged elementarily. See (B1), and cf.~\cite[(2.1), (3.1)]{LS} and~\cite[\S\S1.3--1.4]{LSB}.
 
 \section{The half-line \texorpdfstring{$\log N\ge 468.438103$}{log N >= 468.438103}}\label{sec:high}
 
@@ -262,7 +274,7 @@ Lemma~\ref{lem:hyp} verifies the hypothesis (\ref{eq:hyp}) at $x=z$ and $x=y$. T
 \begin{equation}\label{eq:O}
  O=(1-\epsilon)\Big[\frac{2G}{t_1}\{\log(t_1/a-1)+I_0(t_1/a)\}-\frac G{(1-\epsilon)t}\Big\{\log\frac{(t/a-1)b}{t-b}+I_1(t/a)+\frac{2\epsilon t}{t-b}\Big\}\Big].
 \end{equation}
-The two normalized factors are $f(t_1/a)/a$ and $(2a)^{-1}\sum_qF((t-u)/a)/(q-1)$ with $u=\log q/L$, and $t_2-ku\ge t-u$. Integrating the delay equations gives~(\ref{eq:O}). Here $4<t_1/a,\,t/a<6$ and $1<(t-b)/a<3$. The script finds $O>3.0115623596$. An independent quadrature of the original delay functions agrees with~(\ref{eq:O}) to $10^{-44}$.
+The two normalized factors are $f(t_1/a)/a$ and $(2a)^{-1}\sum_qF((t-u)/a)/(q-1)$ with $u=\log q/L$, and $t_2-ku\ge t-u$. Integrating the delay equations gives~(\ref{eq:O}); the formulas with $I_0$ and $I_1$ follow~\cite[p.~23]{LS}. Here $4<t_1/a,\,t/a<6$ and $1<(t-b)/a<3$. The script finds $O>3.0115623596$. A separate quadrature of the original delay functions agrees with~(\ref{eq:O}) to $10^{-44}$.
 
 \subsection{Ordinary progression error}
 For odd squarefree $d\le H_i$ coprime to $N$, Lemma~\ref{lem:smooth}(a), with characters extended to modulus $d$ and the $v$ with $(v,N)>1$ removed, shows that the mass in $v\equiv N\bmod d$ differs from $X_A/\varphi(d)$ by at most $\sqrt N\,Q_i(L)$, where
@@ -275,7 +287,7 @@ Let $D_j$ bound the density of odd squarefree $z$-smooth integers up to $X\ge z^
 \]
 
 \subsection{Principal switched term}
-Partition $zy\le n=qr<N/y$ into blocks $[V,e^\ell V)$, at most $B_L=1+(1-a-2b)L/\ell$ of them, and pair each block with primes $y\le s\le N/V$. Apply the upper polynomial at cap $H_3$ and cutoff $y$; its model factor is at most $U_N(1+\epsilon)2G/(t_3L)$. Put
+Partition $zy\le n=qr<N/y$ into blocks $[V,e^\ell V)$, at most $B_L=1+(1-a-2b)L/\ell$ of them, and pair each block with primes $y\le s\le N/V$ (for blocks in $q$, cf.~\cite[\S3.2, p.~22]{LS}). Apply the upper polynomial at cap $H_3$ and cutoff $y$; its model factor is at most $U_N(1+\epsilon)2G/(t_3L)$. Put
 \[
  g(x)=\frac{\log((x-b)/b)}x,\qquad H(t)=2\int_a^{\min(c,t-2b)}\frac{\rho(u)}u\,g(t-u)\,du,
 \]
@@ -334,6 +346,8 @@ Since $e^{2LD}=N^2e^{2\ell}$, Lemma~\ref{lem:H} bounds the continuous triple mas
 with $M=H(1)+4\cdot467[e(467a)m_r^2+2e(467b)m_rm_q]<1.5247971973$ and $S<-2.61283$. Both $H'(1)$ and $H'(D_*)$ have the fixed upper limit $c$. So the script's \texttt{boundary\_slope} at $1$ and at $1+\ell/467$ gives exactly these two derivatives, and its boundary coefficient is exactly the $S$ of Lemma~\ref{lem:H}. The negative boundary term $S$ is the signed first-order correction at the product boundary. As a consistency check at one value of $L$, a direct monotone Riemann-sum integration of the continuous convolution at $L=469$ encloses the scaled mass in $[1.51905002,1.51910045]$, below the analytic bound $1.51922000$.
 
 \subsection{Switched character error}
+The main steps of this subsection follow~\cite[\S3.2, pp.~22--23]{LS}, with a different pairing of the prime variables and different weights and norms; see (B5).
+
 In one block put $b_n=\sum_{qr=n}\rho(q)\le4/3$, $A_n=\tfrac34b_nn/X$ and $B_s=s/Y$, where $X=e^\ell V$ and $Y=N/V$. Lemma~\ref{lem:S} gives $\sum A_n^2\le\sum A_n\le\sigma\ell X/L$ and $\sum B_s^2\le\nu Y/L$ with explicit $\sigma<3.31079495600$ and $\nu<1.08500940162$. Every argument of Lemma~\ref{lem:S} here is at least $y$ (if needed, as a limit from below), so it lies in the range $x\ge2657$.
 
 For each odd squarefree $d\le H_3$ we center at the coprime column totals divided by $\varphi(d)$. Replacing these totals by the full column totals costs at most $2XY\omega(d)/(z\varphi(d))$, because every prime that deletes an entry of a column is at least $z$. Since $\omega(d)\le\log d/\log3$ and $\log H_3<L/2$, Lemma~\ref{lem:BS5} bounds the sum over $d$ by $4XYL^2e^{-aL}$.
@@ -370,6 +384,8 @@ Collecting terms, the weighted count $C(N)$ of primes $p=v$ with $N-v$ prime or 
 \]
 Each counted mass is at most $1$, so $C(N)$ bounds the number of such primes from below.
 
+The form of this bound and the monotonicity argument below follow~\cite[(3.11) and \S3.3]{LS}.
+
 \begin{proposition}\label{prop:high}
 Assume GRH. Then $K_4(L)>0$ for $468.438103\le L\le640$ and $K_6(L)>0$ for $L\ge640$.
 \end{proposition}
@@ -404,20 +420,20 @@ Two coarser variants are also certified. Dropping Lemma~\ref{lem:Lee} (using $j=
 \section{The closed interval \texorpdfstring{$200\le\log N\le468.438103$}{200 <= log N <= 468.438103}}\label{sec:low}
 
 \subsection{Parameters}
-Put $a=47/500$, $b=1/3$, $d=17/100$, $z=N^a$, $y=N^b$ and $x=N^d$, so that $y^3=N$. The prime $v$, coprime to $N$ and to all odd primes $\le43$, gets mass $\Lambda(v)W_0(v/N)$, where $W_0(t)=t(1-t)$ on $[0,1]$. The reference mass is $N/6$ and we normalize by $\Theta=NU_N/(6L)$. The ordinary sum is the lower sift at $z$ minus half the upper sifts on the outer prime moduli $q\in[z,y)$. A surviving unwanted squarefree complement is $qrs$ with one medium $q$ and $r,s\ge y$. Its two orders are paid by subtracting $L/4$ times the ordered triple sum with weight $W_0(qrs/N)$, sifted at $x$. This is valid since $\log v\le L$ and $W_0(1-t)=W_0(t)$.
+Put $a=47/500$, $b=1/3$, $d=17/100$, $z=N^a$, $y=N^b$ and $x=N^d$, so that $y^3=N$. The prime $v$, coprime to $N$ and to all odd primes $\le43$, gets mass $\Lambda(v)W_0(v/N)$, where $W_0(t)=t(1-t)$ on $[0,1]$. The reference mass is $N/6$ and we normalize by $\Theta=NU_N/(6L)$. The ordinary sum is the lower sift at $z$ minus half the upper sifts on the outer prime moduli $q\in[z,y)$. A surviving unwanted squarefree complement is $qrs$ with one medium $q$ and $r,s\ge y$. Its two orders are paid by subtracting $L/4$ times the ordered triple sum with weight $W_0(qrs/N)$, sifted at $x$. This is valid since $\log v\le L$ and $W_0(1-t)=W_0(t)$. For the quadratic weight, the coefficient of the ordered triples and the removal of powers of head primes, see (B1) and (B3).
 
 \subsection{Adaptive weights and deviations}
 We use the children of Section~\ref{sec:weights} on states $(P,m)$, where $P$ is a prefix of eligible primes and $m$ a squarefree outer modulus coprime to $P$ and $N$. The reference sifted mass is $MV_P/\varphi(m)$, with $M$ the source mass. Let $u,l\ge0$ bound the upward deviation of the upper witness and the downward deviation of the lower witness, in units of the reference. These deviations include both the model excess and the certified progression error. The stopping rule is now: \emph{keep the lower candidate $A_m-I_pU_{mp}$ only if its model mass after charging its certified progression error is positive; otherwise close it to $0$.} The choice is deterministic and precedes evaluation on integers. With $R_p=(1-g_p)^{-1}$, subtracting the opposite child gives
 \begin{equation}\label{eq:dev}
  u'\le R_pu_m+(R_p-1)l_{mp},\qquad l'\le\min\{1,\,R_pl_m+(R_p-1)u_{mp}\}.
 \end{equation}
-A deleted prime leaves deviations unchanged. Beyond $\log m=L/2$ only the zero lower witness is used.
+For the form of these updates, cf.~\cite[\S1.2]{LSB}; for stopping by comparing a model gap with a progression fee, cf.~\cite[\S1.17.1]{LSB}. A deleted prime leaves deviations unchanged. Beyond $\log m=L/2$ only the zero lower witness is used.
 
 \emph{Head.} For $3,5,7,11,13$ we use the exact raw-cap polynomials of Section~\ref{sec:weights} at every cap that is a subset product, over all deletions. For each, the script records the model excess and the folded multiplier
 \[
  B_P=V_P^{-1}\sum_v|C_v|\prod_{p\mid v}(p-2),\qquad C_v=\sum_{v\mid e}\lambda_e/\varphi(e),
 \]
-which groups the signed coefficients by primitive conductor~\cite[\S1.7]{LSB}. This bounds the head's spectral fee relative to the unsifted fee. For later primes through $43$ an exact full head, with multiplier $2^h$, is an alternative witness, and the better option is taken. For $p>43$ the scripts check
+which groups the signed coefficients by primitive conductor~\cite[p.~6]{LS}, \cite[\S1.7, (14)]{LSB}. This bounds the head's spectral fee relative to the unsifted fee. For later primes through $43$ an exact full head, with multiplier $2^h$, is an alternative witness, and the better option is taken. For $p>43$ the scripts check
 \begin{equation}\label{eq:speed}
  0.9982\log p\le 0.74130/W(p).
 \end{equation}
@@ -437,7 +453,7 @@ With $D_0$ the root downward deviation and $U(u)$ the outer-prime upward deviati
 The script gives $D_0=278637908\cdot2^{-38}$, a medium half-charge $<0.781238571$, and an ordinary lower bound $>2.31603082783$.
 
 \subsection{Three windows and the switched charge}
-For $q$ use trapezoids in $\log p$ equal to $1$ on $[aL,(1-2b)L]$; for $r$ and $s$, on $[bL,(1-a-b)L]$. Each rises linearly from $0$ to $1$ across the preceding interval of length $1/5$ and falls linearly to $0$ across the following interval of length $1$. All needed triples lie on the plateaux. The source is the product of the windows with $W_0(qrs/N)$, against the fixed reference $M=1.086N/(6L)$.
+For $q$ use trapezoids in $\log p$ equal to $1$ on $[aL,(1-2b)L]$; for $r$ and $s$, on $[bL,(1-a-b)L]$. Each rises linearly from $0$ to $1$ across the preceding interval of length $1/5$ and falls linearly to $0$ across the following interval of length $1$. All needed triples lie on the plateaux. The form of the windows follows~\cite[p.~9]{LS}; see (B3). The source is the product of the windows with $W_0(qrs/N)$, against the fixed reference $M=1.086N/(6L)$.
 
 \begin{lemma}\label{lem:triple}
 The unsifted total satisfies $T<M$, by the bound $1.084746175+0.000490245$. Under GRH, for each primitive nonprincipal $\chi$ of conductor $f$ with $\nu=\log f$, the triple sum twisted by $\chi$ is at most $0.055\sqrt N(\nu+22)^3$ in absolute value. Hence the normalized fee is $143(\nu+22)^3e^{-L/2}$ per character.
@@ -466,7 +482,7 @@ The ancillary directory \texttt{anc/} contains nine Python files and \texttt{run
 \item \texttt{p8\_weights.py}: recursion, head certificate ($16$ subsets, $65$ checks), and the prime enumeration below $10^8$;
 \item \texttt{p8\_density.py}: the smooth-modulus table;
 \item \texttt{p8\_certificate.py}: Section~\ref{sec:high}, Table~\ref{tab:high}, and the bisection for the endpoint;
-\item \texttt{p8\_crosscheck.py}: independent quadratures of~(\ref{eq:O}) and of the triple convolution;
+\item \texttt{p8\_crosscheck.py}: separate quadratures of~(\ref{eq:O}) and of the triple convolution;
 \item \texttt{p12\_weights.py}, \texttt{p12\_checks.py}, \texttt{p12\_triples.py}, \texttt{p12\_certificate.py}: Section~\ref{sec:low};
 \item \texttt{check\_revision.py}: the values in Lemma~\ref{lem:H}, the input ranges of Section~\ref{sec:inputs}, the tail factor in Lemma~\ref{lem:hyp}, the constants in Appendices~\ref{app:contour} and~\ref{app:windows}, the entries of Table~\ref{tab:high}, and a trace of the unmodified slab sweeps that tests the hypotheses of Lemma~\ref{lem:slab} at every call.
 \end{itemize}
@@ -573,7 +589,7 @@ Since the mesh is rounded down at each step, $x_{k+1},\dots,x_{k+24}\le x_kr^{24
 
 \section{Contour bounds: proof of Lemma~\ref{lem:smooth}}\label{app:contour}
 
-Let $\chi$ be primitive of conductor $f_0$ and parity $\kappa\in\{0,1\}$, with $\kappa=0$ for $f_0=1$, where $L(s,\chi)=\zeta(s)$. Let $\psi_0=\Gamma'/\Gamma$.
+Let $\chi$ be primitive of conductor $f_0$ and parity $\kappa\in\{0,1\}$, with $\kappa=0$ for $f_0=1$, where $L(s,\chi)=\zeta(s)$. Let $\psi_0=\Gamma'/\Gamma$. For (\ref{eq:logsum}), cf.~\cite[\S1.5, after (10)]{LSB}. For Binet's formula in this form, cf.~\cite[(2.3)]{LS} and~\cite[\S1.12]{LSB}. For the Hadamard formula and part~(b), cf.~\cite[(2.2)--(2.5)]{LS} and~\cite[\S1.9, (16); \S1.18, (30)]{LSB}. The contour-remainder bound is derived below.
 
 \subsection{The logarithmic derivative on \texorpdfstring{$\Re s=-1/2$}{Re s=-1/2}}
 The functional equation~\cite[25.15]{DLMF}, in its completed form, gives
@@ -672,6 +688,8 @@ By (\ref{eq:25}) the line integral is at most $(\log f_0+25)N^{-1/2}$. This is b
 \section{The three windows: proof of Lemma~\ref{lem:triple}}\label{app:windows}
 
 \subsection{The mass}
+The transfer of the prime measures one after the other, the normalized exponential form of the weight with its bound $4/27$, and the use of the increasing kernel follow~\cite[pp.~10--11]{LS}; see (B3).
+
 Put $l=a-1/1000$ and $h=b-1/1000$. Since $W_0\ge0$ and $L\ge200$, replace the three windows by the larger functions $\ind_{u\ge l}$, $\ind_{v\ge h}$ and $\ind_{w\ge h}$ of the exponents $u,v,w$. Give each prime $p$ the mass $1/p$. With $t=qrs/N$, the integrand is then $Nt^2(1-t)\le4N/27$ for $t\le1$, and $0$ for $t>1$. In each coordinate its superlevel sets are intervals. By Lemma~\ref{lem:LN}, replacing the measures for $r$ and $s$ by $dv/v$ and $dw/w$ costs at most the following, in units $N/(6L)$:
 \[
  6L\cdot\tfrac4{27}\cdot4e(hL)m_qm_r,\qquad m_q=\log(1/l)+2e(lL),\quad m_r=\log(1/h)+2e(hL).
@@ -683,6 +701,8 @@ The density of $v+w$ is now $K(x)=2\log((x-h)/h)/x$ for $x\ge2h$, and $0$ for $x
 It is nonincreasing in $u$ and at most $K(1-l)$, since $6\int_0^\infty(e^{-2\tau}-e^{-3\tau})\,d\tau=1$. So replacing the measure for $q$ costs at most $2e(lL)K(1-l)$. The continuous integral is then at most $\int_l^{1-2h}K(1-u)\,du/u$. All these bounds are nonincreasing in $L\ge200$. A left upper sum with $8{,}192$ parts and exact logarithmic widths gives $1.084746175$, and the costs of all replacements add up to less than $0.000490245$. The sum is below $1.086$, so $T<M$.
 
 \subsection{Logarithmic trapezoids and the variation bound}
+Counting the corner jumps and the smooth pieces in the total variation follows~\cite[(9)]{LSB}. We use different ramp lengths and the combined bound (\ref{eq:Hhat}).
+
 Fix one window, with plateau $[P,Q]=[l_0L,l_1L]$. Let $A=P-\tfrac15$ and $B=Q+1$, so that $[A,B]$ is its support. Define the logarithmic trapezoid $h_0:\mathbb R\to[0,1]$ by
 \[
  h_0(v)=\begin{cases}5(v-A),&A\le v\le P,\\1,&P\le v\le Q,\\B-v,&Q\le v\le B,\\0,&\text{otherwise,}\end{cases}
@@ -703,6 +723,8 @@ Put $\widehat H_0(\omega)=\int H_0(v)e^{i\omega v}\,dv$. Integrating by parts tw
 Both $I$ and $J$ decrease in $L$, so we bound them by their values at $L=200$.
 
 \subsection{The explicit formula}
+For this formula, its contour shift, the zero count and the charges for trivial zeros and prime squares, cf.~\cite[(2.10)--(2.11), pp.~13--14]{LS} and~\cite[\S1.5, (8), (10); \S1.12, (25)]{LSB}.
+
 Let $\chi$ be primitive and nonprincipal of conductor $f$ and parity $\kappa$, and let $t$ be real. Put
 \[
  \Phi(s)=\int_A^BH_0(v)e^{(s-1/2-it)v}\,dv .
@@ -734,6 +756,8 @@ The remaining terms are those with $n=p$, and they equal $h_0(\log p)\chi(p)p^{-
 with $c=0.98$ for $q$ and $c=0.37$ for $r$ and $s$.
 
 \subsection{Separation of the three sums}
+For the separation, cf.~\cite[\S2.3, p.~12]{LS} and~\cite[\S1.5, pp.~6--7]{LSB}; for the split of the integral at $|t|=1$, cf.~\cite[\S\S1.5--1.6]{LSB}.
+
 The Mellin transform of $W_0$ at $\tfrac12+it$ has absolute value at most $1/(t^2+\tfrac{15}4)$, by the inequality for the zeros in Lemma~\ref{lem:smooth}(b). Mellin inversion on this line writes the twisted triple sum as $\frac1{2\pi}\int N^{1/2+it}(\cdots)\,dt$, where the integrand contains the three prime sums with the same $\chi$ and $t$. Let $c_0=\nu+19+\log5$. For $|t|\le1$ use $1/(t^2+\tfrac{15}4)\le\tfrac4{15}$ and $\log(4+|t|)\le\log5$. For $|t|>1$ use $1/t^2$ and $\log(4+|t|)\le\log5+\log|t|$, together with $\int_1^\infty t^{-2}(\log t)^k\,dt=k!$. The result is at most
 \[
  \sqrt N\,\frac{0.98\cdot0.37^2}\pi\Big(\frac{19}{15}c_0^3+3c_0^2+6c_0+6\Big)\le0.055\sqrt N(\nu+22)^3 .
@@ -770,9 +794,11 @@ The script checks the last inequality coefficient by coefficient in $\nu\ge0$. D
 
 \bibitem{LN} E.~S.~Lee and P.~Nosal, \emph{Sharper bounds for the error in the prime number theorem assuming the Riemann Hypothesis}, arXiv:2312.05628v4.
 
-\bibitem{LS} N.~Z.~Li and Z.~Shen (Our Proof Project), \emph{The global $1+2$ Goldbach conjecture}, Zenodo record 24603388 (2026); repository \url{https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture}, commit \texttt{d5de7d8}, file \texttt{Global\_1\_2.pdf}.
+\bibitem{LS} N.~Z.~Li and Z.~Shen (Our Proof Project), \emph{The global $1+2$ Goldbach conjecture}, 2026, file \texttt{Global\_1\_2.pdf} in the repository \url{https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture}, commit \texttt{d5de7d8279fa276736c7}\allowbreak\texttt{413eae9557bd59670378}. All section, equation and page references are to this file. Their README and cell list are cited at the same commit.
 
-\bibitem{LSB} N.~Z.~Li and Z.~Shen, \emph{Section 4: analytic bounds for the computer-assisted sieve}, file \texttt{section-4/analytic-bounds.pdf} in the repository of~\cite{LS}, commit \texttt{d5de7d8}.
+\bibitem{LSB} N.~Z.~Li and Z.~Shen, \emph{Section 4: analytic bounds for the computer-assisted sieve}, files \texttt{analytic-bounds.tex} and \texttt{analytic-bounds.pdf} in the folder \texttt{section-4/} of the repository of~\cite{LS}, at the same commit.
+
+\bibitem{LSZ} N.~Z.~Li and Z.~Shen (Our Proof Project), \emph{The global $1+2$ Goldbach conjecture}, Zenodo record 24603388, 27 November 2026, doi:10.5281/zenodo.24603388. Its PDF is not byte-identical to the file in~\cite{LS}.
 
 \bibitem{OHP} T.~Oliveira e Silva, S.~Herzog and S.~Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot10^{18}$}, Math.\ Comp.\ \textbf{83} (2014), 2033--2060.
 

@@ -1,3 +1,5 @@
+> **Note (version 1.2).** This is an earlier internal check. Parts of it are incomplete or out of date, including some references to the Our-Proof documents. For the credits, use the paper.
+
 > **Working report, not externally reviewed.** It is kept for the record. Labels such as CERTIFIED, VERIFIED and FULL PROOF DRAFT are internal AI labels, not established results. Only [`paper/main.pdf`](../paper/main.pdf) has had an external AI-assisted referee check. Nothing in this repository has had human peer review.
 
 # Priority and originality check, 2026-11-29 (all-even Chen 1+2 under Dirichlet GRH)
