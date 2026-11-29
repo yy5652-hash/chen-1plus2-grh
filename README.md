@@ -2,6 +2,8 @@
 >
 > **Lean proof (29 November 2026): [chen200-lean](https://github.com/yy5652-hash/chen200-lean)** ([doi:10.5281/zenodo.24650020](https://doi.org/10.5281/zenodo.24650020)). It proves the case log N ≥ 200 in Lean 4. The final theorem has no hypotheses and uses the published Lean proof of GRH; a separate theorem has GRH as its only hypothesis. Its README lists the checks, their limits, and the differences from the paper.
 >
+> **Related paper (29 November 2026): [A Bertrand postulate for Chen primes under GRH](https://github.com/yy5652-hash/chen-primes-grh)** ([doi:10.5281/zenodo.24653111](https://doi.org/10.5281/zenodo.24653111)). Under GRH, for every n ≥ 1 there is a Chen prime in (n, 2n]. It adapts the method of the all-even paper. For large n this is already known without GRH.
+>
 > The rest of this page describes our earlier paper, which proves the case log N ≥ 200 under GRH.
 
 # Chen's Goldbach 1+2 under GRH for log N ≥ 200 via a deterministic-weight inequality
